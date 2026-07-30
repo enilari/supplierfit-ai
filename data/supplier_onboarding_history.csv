@@ -1,0 +1,6 @@
+supplier_id,property_id,prior_scope,outcome,date,notes
+S-01,PROP-01,Rooftop unit repair,Onboarded,2025-06-01,Successful annual maintenance contract; no issues reported.
+S-03,PROP-02,Chiller repair,Onboarded,2025-08-12,Successfully completed prior repair; COI has since expired and must be re-verified.
+S-07,PROP-05,Split system maintenance,Onboarded,2025-09-01,Positive outcome; completed on schedule.
+S-09,PROP-04,Split system repair,Onboarded,2025-11-03,Fast emergency turnaround; well reviewed by property manager.
+S-06,PROP-06,Boiler inspection,Rejected,2025-10-15,Rejected previously for limited after-hours availability on an emergency request.

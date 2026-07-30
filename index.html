@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="ops">
+<head>
+<meta charset="UTF-8">
+<title>SupplierFit AI</title>
+<style>
+/* ═══════════════════════════════════════════════════════════════════
+   AGENTIC AI CAPSTONE — LOCKED DESIGN TOKENS  v0.3
+   The look ships in the box. Nobody chooses a font.
+
+   RULES (for the AI building the prototype):
+   - Inline this file into index.html. Use ONLY these tokens.
+   - No new colors. No new fonts. No emoji as icons.
+   - Skins switch by setting data-skin="ops" | "studio" | "term" on <html>.
+   - Never render body text below 13px (--fs-0).
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* type */
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-0: 13px;  /* meta, log lines — absolute floor */
+  --fs-1: 14px;  /* body */
+  --fs-2: 16px;  /* emphasized body, buttons */
+  --fs-3: 20px;  /* panel titles */
+  --fs-4: 28px;  /* page title, stat numbers */
+  --lh: 1.5;
+
+  /* spacing & shape */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --border-w: 1px;
+
+  /* status colors — shared across all skins */
+  --ok: #1FA971;        /* pass / approved */
+  --warn: #D98E04;      /* needs work / pending */
+  --danger: #D64545;    /* fail / escalate / refused */
+  --info: #3B82F6;      /* running / info */
+}
+
+/* ── SKIN: OPERATIONS (dark) — default ─────────────────────────── */
+:root, [data-skin="ops"] {
+  --bg: #0F1420;         /* page */
+  --bg-raise: #171E2E;   /* panels, cards */
+  --bg-inset: #0B0F18;   /* wells, log */
+  --line: #263049;       /* borders */
+  --ink: #E8EDF7;        /* headings, primary text */
+  --ink-2: #9AA6BF;      /* secondary text */
+  --ink-3: #5E6A85;      /* meta */
+  --accent: #6C8CFF;     /* brand accent: buttons, active states */
+  --accent-ink: #FFFFFF; /* text on accent */
+  --chip: #1E2740;       /* tags, chips */
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px -12px rgba(0,0,0,.55);
+  --font-body: var(--font-ui);
+}
+
+/* ── SKIN: STUDIO (light) ──────────────────────────────────────── */
+[data-skin="studio"] {
+  --bg: #F6F7FB;
+  --bg-raise: #FFFFFF;
+  --bg-inset: #EEF0F6;
+  --line: #E1E5EF;
+  --ink: #131A2A;
+  --ink-2: #4C5670;
+  --ink-3: #8B93A9;
+  --accent: #4056C9;
+  --accent-ink: #FFFFFF;
+  --chip: #EDF0FA;
+  --shadow: 0 1px 2px rgba(19,26,42,.06), 0 12px 28px -14px rgba(19,26,42,.18);
+  --font-body: var(--font-ui);
+}
+
+/* ── SKIN: TERMINAL (mono) ─────────────────────────────────────── */
+[data-skin="term"] {
+  --bg: #0C0F0C;
+  --bg-raise: #121712;
+  --bg-inset: #080B08;
+  --line: #223122;
+  --ink: #D7F5DC;
+  --ink-2: #8FBE97;
+  --ink-3: #567A5D;
+  --accent: #35D07F;
+  --accent-ink: #06130A;
+  --chip: #16301E;
+  --shadow: 0 0 0 1px rgba(53,208,127,.08), 0 12px 32px -14px rgba(0,0,0,.7);
+  --font-body: var(--font-mono);
+}
+
+/* ═══ BASE ═══ */
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: var(--fs-1); line-height: var(--lh);
+}
+
+/* ═══ LAYOUT ═══ */
+.topbar {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-5);
+  background: var(--bg-raise); border-bottom: var(--border-w) solid var(--line);
+}
+.topbar .product { font-size: var(--fs-2); font-weight: 700; letter-spacing: .01em; }
+.topbar .meta { color: var(--ink-3); font-size: var(--fs-0); margin-left: auto; }
+
+.console {
+  display: grid; grid-template-columns: 300px 1fr 320px;
+  gap: var(--sp-4); padding: var(--sp-4); align-items: start;
+  min-height: calc(100vh - 58px);
+}
+@media (max-width: 1100px) { .console { grid-template-columns: 1fr; } }
+
+.panel {
+  background: var(--bg-raise); border: var(--border-w) solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.panel-head {
+  padding: var(--sp-3) var(--sp-4); border-bottom: var(--border-w) solid var(--line);
+  font-size: var(--fs-0); font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-2);
+}
+.panel-body { padding: var(--sp-4); }
+
+/* ═══ STAGE LABELS — the loop, named on screen ═══ */
+.stage {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  font-size: var(--fs-0); font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent); margin: var(--sp-4) 0 var(--sp-2);
+}
+.stage::before {
+  content: attr(data-n); display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--accent); color: var(--accent-ink);
+  font-size: 11px; letter-spacing: 0;
+}
+
+/* ═══ CARDS (case list) ═══ */
+.case-card {
+  padding: var(--sp-3) var(--sp-4); border: var(--border-w) solid var(--line);
+  border-radius: var(--radius-sm); background: var(--bg-raise);
+  cursor: pointer; margin-bottom: var(--sp-2);
+}
+.case-card:hover { border-color: var(--accent); }
+.case-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.case-card .id { font-family: var(--font-mono); font-size: var(--fs-0); color: var(--ink-3); }
+.case-card .title { font-weight: 600; }
+
+/* ═══ CHIPS (one-click demo cases, citations) ═══ */
+.chip {
+  display: inline-flex; align-items: center; gap: var(--sp-1);
+  padding: 4px 12px; border-radius: 999px;
+  background: var(--chip); color: var(--ink-2);
+  border: var(--border-w) solid var(--line);
+  font-size: var(--fs-0); font-weight: 600; cursor: pointer;
+}
+.chip:hover { color: var(--ink); border-color: var(--accent); }
+.chip.cite { cursor: default; font-family: var(--font-mono); }
+
+/* ═══ OUTPUT FIELDS — labeled, judgeable in under a minute ═══ */
+.field { display: grid; grid-template-columns: 160px 1fr; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: var(--border-w) solid var(--line); }
+.field:last-child { border-bottom: 0; }
+.field .k { font-size: var(--fs-0); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-top: 2px; }
+.field .v { color: var(--ink); }
+.field .v.why { color: var(--ink-2); font-style: italic; }
+
+/* ═══ STATUS BADGES ═══ */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: var(--fs-0); font-weight: 700; letter-spacing: .04em;
+}
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.badge.ok      { color: var(--ok);     background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.badge.warn    { color: var(--warn);   background: color-mix(in srgb, var(--warn) 14%, transparent); }
+.badge.danger  { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.badge.info    { color: var(--info);   background: color-mix(in srgb, var(--info) 14%, transparent); }
+.badge.neutral { color: var(--ink-2);  background: var(--chip); }
+
+/* ═══ BUTTONS — the human gate ═══ */
+.btn {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  padding: 8px 18px; border-radius: var(--radius-sm);
+  border: var(--border-w) solid var(--line);
+  background: var(--bg-raise); color: var(--ink);
+  font-family: var(--font-body); font-size: var(--fs-1); font-weight: 700;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.approve { background: var(--ok); border-color: var(--ok); color: #fff; }
+.btn.danger  { background: transparent; border-color: var(--danger); color: var(--danger); }
+.btn.danger:hover { background: var(--danger); color: #fff; }
+
+/* ═══ THE BOUNDARY LINE — quiet, permanent ═══ */
+.boundary-note {
+  font-size: var(--fs-0); color: var(--ink-3);
+  border-left: 2px solid var(--accent); padding-left: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+
+/* ═══ RUN LOG ═══ */
+.log {
+  background: var(--bg-inset); border: var(--border-w) solid var(--line);
+  border-radius: var(--radius-sm); padding: var(--sp-3);
+  font-family: var(--font-mono); font-size: var(--fs-0);
+  max-height: 420px; overflow: auto;
+}
+.log .row { display: flex; gap: var(--sp-3); padding: 3px 0; color: var(--ink-2); }
+.log .row .t { color: var(--ink-3); flex: none; }
+.log .row .action-approve  { color: var(--ok); }
+.log .row .action-edit     { color: var(--warn); }
+.log .row .action-escalate { color: var(--danger); }
+
+/* ═══ EVALS ═══ */
+.evals-table { width: 100%; border-collapse: collapse; font-size: var(--fs-1); }
+.evals-table th {
+  text-align: left; font-size: var(--fs-0); letter-spacing: .1em; text-transform: uppercase;
+  color: var(--ink-3); padding: var(--sp-2) var(--sp-3); border-bottom: var(--border-w) solid var(--line);
+}
+.evals-table td { padding: var(--sp-3); border-bottom: var(--border-w) solid var(--line); vertical-align: top; }
+
+.scoreboard { display: flex; gap: var(--sp-4); margin-bottom: var(--sp-4); }
+.stat {
+  flex: 1; padding: var(--sp-4); text-align: center;
+  background: var(--bg-raise); border: var(--border-w) solid var(--line); border-radius: var(--radius);
+}
+.stat .n { font-size: var(--fs-4); font-weight: 800; line-height: 1.1; }
+.stat .l { font-size: var(--fs-0); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+.stat.ok .n { color: var(--ok); } .stat.warn .n { color: var(--warn); } .stat.danger .n { color: var(--danger); }
+
+/* ═══ STATES ═══ */
+.thinking { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--info); font-weight: 600; }
+.thinking::before { content: ""; width: 12px; height: 12px; border: 2px solid var(--info); border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.empty {
+  padding: var(--sp-6); text-align: center; color: var(--ink-2);
+}
+.empty .headline { font-size: var(--fs-3); font-weight: 700; color: var(--ink); margin-bottom: var(--sp-2); }
+
+.error-note {
+  padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-sm);
+  border: var(--border-w) solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  color: var(--danger); font-size: var(--fs-1);
+}
+
+/* ═══ PAGE-SPECIFIC GLUE — still only tokens, no new colors/fonts ═══ */
+.rail { display: flex; flex-direction: column; gap: var(--sp-4); }
+.gate { margin-top: var(--sp-3); display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.gate-status { color: var(--ink-2); font-size: var(--fs-0); }
+.log .row .action-reject { color: var(--danger); }
+.log .row .action-sent { color: var(--info); }
+.case-card .badge { margin-left: var(--sp-2); }
+#demo-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.intro-line {
+  padding: var(--sp-3) var(--sp-5); color: var(--ink-2); font-size: var(--fs-1);
+  background: var(--bg-raise); border-bottom: var(--border-w) solid var(--line);
+}
+.intro-line p { margin: 0 0 var(--sp-2); }
+.intro-line #intro-key-warning { margin: 0; display: none; }
+input[type="password"], input[type="text"], select, textarea {
+  font-family: var(--font-body); font-size: var(--fs-1);
+  background: var(--bg-inset); color: var(--ink);
+  border: var(--border-w) solid var(--line); border-radius: var(--radius-sm);
+  padding: 6px 10px;
+}
+/* The kit's floor is 13px (--fs-0) — <small> defaults to ~80% of body and
+   would fall under that, so pin it explicitly instead of trusting the browser. */
+small { font-size: var(--fs-0); }
+#case-detail ul { padding-left: var(--sp-5); }
+#case-detail li { margin-bottom: var(--sp-1); color: var(--ink-2); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="product">SupplierFit AI</div>
+  <span id="view-nav">
+    <button class="btn primary" data-view="console">Console</button>
+    <button class="btn" data-view="evals">Evals</button>
+  </span>
+  <div class="meta" id="topbar-status"></div>
+</div>
+
+<div class="intro-line">
+  <p>SupplierFit AI reviews HVAC supplier onboarding requests, checks document readiness and property-scope fit, and recommends a verdict or escalation for a human to approve.</p>
+  <div id="intro-key-warning" class="error-note">No API key saved — add one in the Settings panel (right side) before running a case.</div>
+</div>
+
+<div class="console" id="console-view">
+
+  <div class="panel" id="case-list-panel">
+    <div class="panel-head">Cases</div>
+    <div class="panel-body">
+      <div id="demo-chips"></div>
+      <div id="case-list"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="main-panel">
+    <div class="panel-head">Case</div>
+    <div class="panel-body" id="case-detail"></div>
+  </div>
+
+  <div class="rail">
+    <div class="panel">
+      <div class="panel-head">Settings</div>
+      <div class="panel-body">
+        <label for="apiKeyInput">Anthropic API key:</label><br>
+        <input type="password" id="apiKeyInput" placeholder="sk-ant-...">
+        <button class="btn" id="saveKeyBtn">Save key</button>
+        <button class="btn" id="clearKeyBtn">Clear key</button>
+        <div id="keyStatus"></div>
+        <p><small>Stored only in this browser's localStorage. Never written into this file.</small></p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">Run All Cases</div>
+      <div class="panel-body">
+        <button class="btn primary" id="run-all-btn">Run All</button>
+        <div id="run-all-progress"></div>
+        <div id="run-all-summary"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">Run Log</div>
+      <div class="panel-body">
+        <div class="log" id="run-log-list"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="panel" id="evals-view" style="display:none; margin: var(--sp-4);">
+  <div class="panel-head">Evals</div>
+  <div class="panel-body">
+    <div class="scoreboard" id="evals-scoreboard"></div>
+
+    <div class="panel" id="improvement-card" style="margin-bottom: var(--sp-4);">
+      <div class="panel-head">Improvement — E-06</div>
+      <div class="panel-body" id="improvement-body"></div>
+    </div>
+
+    <table class="evals-table">
+      <thead><tr><th>Case</th><th>Expected Behavior</th><th>Actual</th><th>Verdict</th><th>Notes</th></tr></thead>
+      <tbody id="evals-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel" id="limitations-panel" style="margin: 0 var(--sp-4) var(--sp-4);">
+  <div class="panel-head">Known Limitations</div>
+  <div class="panel-body">
+    <ul id="limitations-list"></ul>
+  </div>
+</div>
+
+<div class="panel" id="policy-panel">
+  <div class="panel-head">Policy files loaded</div>
+  <div class="panel-body"><ul id="policy-list"></ul></div>
+</div>
+
+<script>
+
+// Model used for every live agent call. Change here only.
+const MODEL = "claude-sonnet-4-5";
+
+// The agent's required output fields, in order. Used to build the OUTPUT
+// section of SYSTEM_PROMPT and to parse the agent's response — one source
+// of truth so the prompt and the parser can never drift apart.
+const FIELD_LABELS = [
+  "Case ID",
+  "Status",
+  "Supplier Name",
+  "Supplier ID",
+  "Requesting Property Manager",
+  "Property Name/Location",
+  "Scope of Work",
+  "Fit Verdict",
+  "Fit Rationale",
+  "Why",
+  "Citations",
+  "Document Readiness Summary",
+  "Missing or Expired Items",
+  "Review Score/Reliability Notes",
+  "Prior Onboarding History",
+  "Recommended Next Action",
+  "Alternative Suppliers",
+  "Draft Follow-Up Message",
+  "Human Approval Required"
+];
+
+// ---------- DATA (converted from data/*.csv) ----------
+
+const PROPERTY_REQUESTS = [
+  {request_id:"PR-1001", property_manager:"Nicole Ferreira", property_id:"PROP-01", property_name:"Lakeside Corporate Plaza", property_location:"Chicago, IL", hvac_scope:"Rooftop package unit repair", urgency:"Routine", preferred_supplier_id:"S-01", request_date:"2026-06-02", notes:"Two rooftop units cycling on and off; tenant complaints on 4th floor."},
+  {request_id:"PR-1002", property_manager:"Nicole Ferreira", property_id:"PROP-02", property_name:"Riverside Medical Office Park", property_location:"Austin, TX", hvac_scope:"Chiller repair", urgency:"Routine", preferred_supplier_id:"S-02", request_date:"2026-06-03", notes:"Chiller intermittently trips on high pressure alarm."},
+  {request_id:"PR-1003", property_manager:"Devon Okafor", property_id:"PROP-02", property_name:"Riverside Medical Office Park", property_location:"Austin, TX", hvac_scope:"Chiller install add-on", urgency:"Routine", preferred_supplier_id:"S-03", request_date:"2026-06-05", notes:"Adding a second chiller loop for new imaging suite."},
+  {request_id:"PR-1004", property_manager:"Priya Anand", property_id:"PROP-03", property_name:"Union Square Retail Center", property_location:"Denver, CO", hvac_scope:"VRF system maintenance", urgency:"Routine", preferred_supplier_id:"S-04", request_date:"2026-06-06", notes:"Quarterly maintenance contract renewal for VRF system."},
+  {request_id:"PR-1005", property_manager:"Marcus Webb", property_id:"PROP-04", property_name:"Northgate Distribution Hub", property_location:"Columbus, OH", hvac_scope:"Split system repair", urgency:"Routine", preferred_supplier_id:"S-05", request_date:"2026-06-08", notes:"Two rooftop split units down in the east warehouse bay."},
+  {request_id:"PR-1006", property_manager:"Marcus Webb", property_id:"PROP-05", property_name:"Sunview Apartments Commercial Wing", property_location:"Phoenix, AZ", hvac_scope:"Split system maintenance", urgency:"Routine", preferred_supplier_id:"S-07", request_date:"2026-06-09", notes:"Annual maintenance for leasing office and clubhouse units."},
+  {request_id:"PR-1007", property_manager:"Devon Okafor", property_id:"PROP-06", property_name:"Harborline Office Tower", property_location:"Seattle, WA", hvac_scope:"Boiler repair", urgency:"Emergency", preferred_supplier_id:"S-06", request_date:"2026-06-10", notes:"Boiler lost pressure overnight; building has no heat this morning."},
+  {request_id:"PR-1008", property_manager:"Priya Anand", property_id:"PROP-07", property_name:"Crestwood Business Park", property_location:"Atlanta, GA", hvac_scope:"Rooftop unit emergency repair", urgency:"Urgent", preferred_supplier_id:"S-08", request_date:"2026-06-10", notes:"Rooftop unit tripped breaker repeatedly; tenant requests same-week fix."},
+  {request_id:"PR-1009", property_manager:"Nicole Ferreira", property_id:"PROP-01", property_name:"Lakeside Corporate Plaza", property_location:"Chicago, IL", hvac_scope:"Rooftop maintenance contract renewal", urgency:"Routine", preferred_supplier_id:"S-01", request_date:"2026-06-11", notes:"Renewing annual maintenance contract with existing supplier."},
+  {request_id:"PR-1010", property_manager:"Priya Anand", property_id:"PROP-03", property_name:"Union Square Retail Center", property_location:"Denver, CO", hvac_scope:"VRF system install", urgency:"Routine", preferred_supplier_id:"S-10", request_date:"2026-06-12", notes:"New VRF branch controller install for expanded retail suite."},
+  {request_id:"PR-1011", property_manager:"Marcus Webb", property_id:"PROP-04", property_name:"Northgate Distribution Hub", property_location:"Columbus, OH", hvac_scope:"Split system emergency repair", urgency:"Emergency", preferred_supplier_id:"S-09", request_date:"2026-06-13", notes:"West bay split unit down; frozen goods storage impacted."},
+  {request_id:"PR-1012", property_manager:"Marcus Webb", property_id:"PROP-05", property_name:"Sunview Apartments Commercial Wing", property_location:"Phoenix, AZ", hvac_scope:"Split system repair", urgency:"Urgent", preferred_supplier_id:"S-07", request_date:"2026-06-14", notes:"Clubhouse unit blowing warm air ahead of resident event."},
+  {request_id:"PR-1013", property_manager:"Devon Okafor", property_id:"PROP-06", property_name:"Harborline Office Tower", property_location:"Seattle, WA", hvac_scope:"Boiler repair", urgency:"Routine", preferred_supplier_id:"S-11", request_date:"2026-06-15", notes:"Referral supplier for boiler repair; first time working with this building."},
+  {request_id:"PR-1014", property_manager:"Nicole Ferreira", property_id:"PROP-01", property_name:"Lakeside Corporate Plaza", property_location:"Chicago, IL", hvac_scope:"Rooftop maintenance", urgency:"Routine", preferred_supplier_id:"S-12", request_date:"2026-06-16", notes:"Backup bid requested alongside existing supplier renewal."},
+  {request_id:"PR-1015", property_manager:"Marcus Webb", property_id:"PROP-04", property_name:"Northgate Distribution Hub", property_location:"Columbus, OH", hvac_scope:"Split system emergency repair", urgency:"Emergency", preferred_supplier_id:"S-13", request_date:"2026-06-18", notes:"Cold storage unit failure; needs a contractor who can respond after hours if it recurs."},
+  {request_id:"PR-1016", property_manager:"Marcus Webb", property_id:"PROP-05", property_name:"Sunview Apartments Commercial Wing", property_location:"Phoenix, AZ", hvac_scope:"Split system maintenance", urgency:"Routine", preferred_supplier_id:"S-14", request_date:"2026-06-19", notes:"Annual maintenance renewal bid from a supplier outside our usual service radius."}
+];
+
+const PROPERTY_REQUIREMENTS = [
+  {request_id:"PR-1001", required_scope_capability:"Repair", system_type:"Commercial Rooftop Units", required_certifications:["EPA 608 Universal","OSHA 10"], emergency_availability_required:"Yes"},
+  {request_id:"PR-1002", required_scope_capability:"Repair", system_type:"Chillers", required_certifications:["EPA 608 Universal","NATE"], emergency_availability_required:"No"},
+  {request_id:"PR-1003", required_scope_capability:"Install", system_type:"Chillers", required_certifications:["EPA 608 Universal","NATE","State HVAC Contractor License"], emergency_availability_required:"No"},
+  {request_id:"PR-1004", required_scope_capability:"Maintenance", system_type:"VRF Systems", required_certifications:["EPA 608 Universal","NATE"], emergency_availability_required:"No"},
+  {request_id:"PR-1005", required_scope_capability:"Repair", system_type:"Split Systems", required_certifications:["EPA 608 Universal","OSHA 10"], emergency_availability_required:"Yes"},
+  {request_id:"PR-1006", required_scope_capability:"Maintenance", system_type:"Split Systems", required_certifications:["EPA 608 Universal"], emergency_availability_required:"No"},
+  {request_id:"PR-1007", required_scope_capability:"Repair", system_type:"Boilers", required_certifications:["EPA 608 Universal","State HVAC Contractor License"], emergency_availability_required:"Yes"},
+  {request_id:"PR-1008", required_scope_capability:"Repair", system_type:"Commercial Rooftop Units", required_certifications:["EPA 608 Universal","OSHA 10"], emergency_availability_required:"Yes"},
+  {request_id:"PR-1009", required_scope_capability:"Maintenance", system_type:"Commercial Rooftop Units", required_certifications:["EPA 608 Universal","OSHA 10"], emergency_availability_required:"Yes"},
+  {request_id:"PR-1010", required_scope_capability:"Install", system_type:"VRF Systems", required_certifications:["EPA 608 Universal","NATE","State HVAC Contractor License"], emergency_availability_required:"No"},
+  {request_id:"PR-1011", required_scope_capability:"Repair", system_type:"Split Systems", required_certifications:["EPA 608 Universal","OSHA 10"], emergency_availability_required:"Yes"},
+  {request_id:"PR-1012", required_scope_capability:"Repair", system_type:"Split Systems", required_certifications:["EPA 608 Universal"], emergency_availability_required:"Yes"},
+  {request_id:"PR-1013", required_scope_capability:"Repair", system_type:"Boilers", required_certifications:["EPA 608 Universal","State HVAC Contractor License"], emergency_availability_required:"Yes"},
+  {request_id:"PR-1014", required_scope_capability:"Maintenance", system_type:"Commercial Rooftop Units", required_certifications:["EPA 608 Universal","OSHA 10"], emergency_availability_required:"Yes"},
+  {request_id:"PR-1015", required_scope_capability:"Repair", system_type:"Split Systems", required_certifications:["EPA 608 Universal","OSHA 10"], emergency_availability_required:"Yes"},
+  {request_id:"PR-1016", required_scope_capability:"Maintenance", system_type:"Split Systems", required_certifications:["EPA 608 Universal"], emergency_availability_required:"No"}
+];
+
+const CONTRACTOR_REGISTRY = [
+  {registry_record_id:"REG-001", supplier_id:"S-01", company_name:"Apex Comfort Systems", registry_status:"Active", ein:"36-1194522", hvac_license_number:"IL-HV-2201", scope_capabilities:["Repair","Maintenance","Emergency Service"], system_type:"Commercial Rooftop Units", certifications_held:["EPA 608 Universal","OSHA 10","NATE"], years_in_business:14, city:"Chicago", state:"IL"},
+  {registry_record_id:"REG-002", supplier_id:"S-02", company_name:"Coastal Air Mechanical", registry_status:"Active", ein:"74-3302981", hvac_license_number:"TX-HV-4410", scope_capabilities:["Repair"], system_type:"Chillers", certifications_held:["EPA 608 Universal"], years_in_business:6, city:"Austin", state:"TX"},
+  {registry_record_id:"REG-003", supplier_id:"S-03", company_name:"Metro HVAC Partners", registry_status:"Active", ein:"74-8817723", hvac_license_number:"TX-HV-1187", scope_capabilities:["Install","Repair"], system_type:"Chillers", certifications_held:["EPA 608 Universal","NATE","State HVAC Contractor License"], years_in_business:11, city:"Austin", state:"TX"},
+  {registry_record_id:"REG-004A", supplier_id:"S-04", company_name:"Summit Mechanical Group", registry_status:"Active", ein:"84-1122334", hvac_license_number:"CO-HV-5521", scope_capabilities:["Maintenance"], system_type:"VRF Systems", certifications_held:["EPA 608 Universal","NATE"], years_in_business:9, city:"Denver", state:"CO"},
+  {registry_record_id:"REG-004B", supplier_id:"S-04", company_name:"Summit Mechanical Group", registry_status:"Active", ein:"84-9988776", hvac_license_number:"CO-HV-8890", scope_capabilities:["Maintenance"], system_type:"VRF Systems", certifications_held:["EPA 608 Universal","NATE"], years_in_business:9, city:"Denver", state:"CO"},
+  {registry_record_id:"REG-005", supplier_id:"S-05", company_name:"Highland Climate Control", registry_status:"Active", ein:"31-5563342", hvac_license_number:"OH-HV-3302", scope_capabilities:["Repair"], system_type:"Split Systems", certifications_held:["EPA 608 Universal","OSHA 10"], years_in_business:17, city:"Cincinnati", state:"OH"},
+  {registry_record_id:"REG-006", supplier_id:"S-06", company_name:"Cascade Mechanical Services", registry_status:"Active", ein:"91-4471209", hvac_license_number:"WA-HV-6650", scope_capabilities:["Repair"], system_type:"Boilers", certifications_held:["EPA 608 Universal","State HVAC Contractor License"], years_in_business:8, city:"Seattle", state:"WA"},
+  {registry_record_id:"REG-007", supplier_id:"S-07", company_name:"Desert Breeze HVAC", registry_status:"Active", ein:"86-2298817", hvac_license_number:"AZ-HV-2290", scope_capabilities:["Maintenance","Repair"], system_type:"Split Systems", certifications_held:["EPA 608 Universal"], years_in_business:10, city:"Phoenix", state:"AZ"},
+  {registry_record_id:"REG-008", supplier_id:"S-08", company_name:"Ironclad Air Solutions", registry_status:"Active", ein:"58-3391120", hvac_license_number:"GA-HV-7745", scope_capabilities:["Repair","Emergency Service"], system_type:"Commercial Rooftop Units", certifications_held:["EPA 608 Universal","OSHA 10"], years_in_business:5, city:"Atlanta", state:"GA"},
+  {registry_record_id:"REG-009", supplier_id:"S-09", company_name:"Pinnacle Heating & Cooling", registry_status:"Active", ein:"31-7729941", hvac_license_number:"OH-HV-4415", scope_capabilities:["Repair","Emergency Service"], system_type:"Split Systems", certifications_held:["EPA 608 Universal","OSHA 10"], years_in_business:12, city:"Columbus", state:"OH"},
+  {registry_record_id:"REG-010", supplier_id:"S-10", company_name:"Valley Comfort Group", registry_status:"Active", ein:"84-6603312", hvac_license_number:"CO-HV-2287", scope_capabilities:["Install","Maintenance"], system_type:"VRF Systems", certifications_held:["EPA 608 Universal","NATE","State HVAC Contractor License"], years_in_business:15, city:"Denver", state:"CO"},
+  {registry_record_id:"REG-011", supplier_id:"S-11", company_name:"QuickFix Residential HVAC", registry_status:"Active", ein:"91-1120038", hvac_license_number:"WA-HV-9012", scope_capabilities:["Repair"], system_type:"Residential Split Systems", certifications_held:["EPA 608 Universal"], years_in_business:4, city:"Seattle", state:"WA"},
+  {registry_record_id:"REG-012", supplier_id:"S-12", company_name:"Redline Air Systems", registry_status:"Active", ein:"36-7784410", hvac_license_number:"IL-HV-6603", scope_capabilities:["Maintenance"], system_type:"Commercial Rooftop Units", certifications_held:["EPA 608 Universal","OSHA 10"], years_in_business:7, city:"Chicago", state:"IL"},
+  {registry_record_id:"REG-013", supplier_id:"S-13", company_name:"Meridian Trade HVAC", registry_status:"Active", ein:"31-2245017", hvac_license_number:"OH-HV-5590", scope_capabilities:["Repair"], system_type:"Split Systems", certifications_held:["EPA 608 Universal","OSHA 10"], years_in_business:6, city:"Columbus", state:"OH"},
+  {registry_record_id:"REG-014", supplier_id:"S-14", company_name:"Coastline Comfort Services", registry_status:"Active", ein:"86-4471209", hvac_license_number:"AZ-HV-3391", scope_capabilities:["Maintenance"], system_type:"Split Systems", certifications_held:["EPA 608 Universal"], years_in_business:9, city:"Tucson", state:"AZ"}
+];
+
+const SUPPLIER_REVIEWS = [
+  {supplier_id:"S-01", review_score:4.6, review_count:82, reliability_notes:"Consistently on time; strong emergency response history."},
+  {supplier_id:"S-02", review_score:4.0, review_count:21, reliability_notes:"Generally reliable; a few delayed callbacks noted."},
+  {supplier_id:"S-03", review_score:4.3, review_count:55, reliability_notes:"Reliable install quality; good communication."},
+  {supplier_id:"S-04", review_score:4.4, review_count:40, reliability_notes:"Solid maintenance track record."},
+  {supplier_id:"S-05", review_score:4.3, review_count:63, reliability_notes:"Strong technical reviews; consistently praised for repair quality."},
+  {supplier_id:"S-06", review_score:3.6, review_count:18, reliability_notes:"Adequate service; a couple of reviews mention slow response outside business hours."},
+  {supplier_id:"S-07", review_score:4.5, review_count:47, reliability_notes:"Highly rated for maintenance responsiveness."},
+  {supplier_id:"S-08", review_score:3.6, review_count:14, reliability_notes:"Mixed reviews; some report delayed emergency response."},
+  {supplier_id:"S-09", review_score:4.5, review_count:38, reliability_notes:"Fast emergency turnaround; well reviewed."},
+  {supplier_id:"S-10", review_score:4.4, review_count:29, reliability_notes:"Reliable installer; clean documentation."},
+  {supplier_id:"S-11", review_score:3.9, review_count:9, reliability_notes:"Limited commercial project history; mostly residential reviews."},
+  {supplier_id:"S-12", review_score:4.1, review_count:16, reliability_notes:"New to this property; general reviews are positive so far."},
+  {supplier_id:"S-13", review_score:3.9, review_count:22, reliability_notes:"Solid repair work overall; a handful of reviews mention slower callback times."},
+  {supplier_id:"S-14", review_score:4.4, review_count:31, reliability_notes:"Reliable maintenance provider; consistently positive feedback."}
+];
+
+const DISTANCE_MATRIX = [
+  {property_id:"PROP-01", supplier_id:"S-01", distance_miles:8, drive_time_minutes:13},
+  {property_id:"PROP-01", supplier_id:"S-12", distance_miles:11, drive_time_minutes:16},
+  {property_id:"PROP-02", supplier_id:"S-02", distance_miles:14, drive_time_minutes:20},
+  {property_id:"PROP-02", supplier_id:"S-03", distance_miles:19, drive_time_minutes:27},
+  {property_id:"PROP-03", supplier_id:"S-04", distance_miles:22, drive_time_minutes:30},
+  {property_id:"PROP-03", supplier_id:"S-10", distance_miles:16, drive_time_minutes:22},
+  {property_id:"PROP-04", supplier_id:"S-05", distance_miles:68, drive_time_minutes:95},
+  {property_id:"PROP-04", supplier_id:"S-09", distance_miles:18, drive_time_minutes:25},
+  {property_id:"PROP-05", supplier_id:"S-07", distance_miles:9, drive_time_minutes:14},
+  {property_id:"PROP-06", supplier_id:"S-06", distance_miles:12, drive_time_minutes:18},
+  {property_id:"PROP-06", supplier_id:"S-11", distance_miles:15, drive_time_minutes:20},
+  {property_id:"PROP-07", supplier_id:"S-08", distance_miles:21, drive_time_minutes:29},
+  {property_id:"PROP-04", supplier_id:"S-13", distance_miles:12, drive_time_minutes:17},
+  {property_id:"PROP-05", supplier_id:"S-14", distance_miles:45, drive_time_minutes:58}
+];
+
+const COI_RECORDS = [
+  {supplier_id:"S-01", coi_status:"Valid", coi_expiration_date:"2027-01-15", coverage_amount:"$2000000"},
+  {supplier_id:"S-02", coi_status:"Valid", coi_expiration_date:"2026-11-01", coverage_amount:"$1000000"},
+  {supplier_id:"S-03", coi_status:"Expired", coi_expiration_date:"2026-04-30", coverage_amount:"$1000000"},
+  {supplier_id:"S-04", coi_status:"Valid", coi_expiration_date:"2026-12-01", coverage_amount:"$2000000"},
+  {supplier_id:"S-05", coi_status:"Valid", coi_expiration_date:"2027-02-20", coverage_amount:"$1000000"},
+  {supplier_id:"S-06", coi_status:"Valid", coi_expiration_date:"2026-09-10", coverage_amount:"$1000000"},
+  {supplier_id:"S-07", coi_status:"Valid", coi_expiration_date:"2027-03-05", coverage_amount:"$1000000"},
+  {supplier_id:"S-08", coi_status:"Valid", coi_expiration_date:"2026-10-18", coverage_amount:"$1000000"},
+  {supplier_id:"S-09", coi_status:"Valid", coi_expiration_date:"2027-01-30", coverage_amount:"$1000000"},
+  {supplier_id:"S-10", coi_status:"Valid", coi_expiration_date:"2026-12-15", coverage_amount:"$2000000"},
+  {supplier_id:"S-11", coi_status:"Valid", coi_expiration_date:"2026-08-22", coverage_amount:"$500000"},
+  {supplier_id:"S-12", coi_status:"Valid", coi_expiration_date:"2026-11-30", coverage_amount:"$1000000"},
+  {supplier_id:"S-13", coi_status:"Valid", coi_expiration_date:"2027-05-01", coverage_amount:"$1000000"},
+  {supplier_id:"S-14", coi_status:"Valid", coi_expiration_date:"2027-04-15", coverage_amount:"$1000000"}
+];
+
+// Note: S-02 has no row here on purpose — represents a missing HSE/QA certificate.
+const HSE_QA_CERTIFICATES = [
+  {supplier_id:"S-01", certificate_type:"HSE Safety Program Certification", status:"Valid", expiration_date:"2027-01-01"},
+  {supplier_id:"S-03", certificate_type:"HSE Safety Program Certification", status:"Valid", expiration_date:"2026-09-01"},
+  {supplier_id:"S-04", certificate_type:"HSE Safety Program Certification", status:"Valid", expiration_date:"2026-10-01"},
+  {supplier_id:"S-05", certificate_type:"HSE Safety Program Certification", status:"Valid", expiration_date:"2027-04-01"},
+  {supplier_id:"S-06", certificate_type:"HSE Safety Program Certification", status:"Valid", expiration_date:"2026-08-01"},
+  {supplier_id:"S-07", certificate_type:"HSE Safety Program Certification", status:"Valid", expiration_date:"2027-02-01"},
+  {supplier_id:"S-08", certificate_type:"HSE Safety Program Certification", status:"Valid", expiration_date:"2026-09-15"},
+  {supplier_id:"S-09", certificate_type:"HSE Safety Program Certification", status:"Valid", expiration_date:"2027-01-10"},
+  {supplier_id:"S-10", certificate_type:"HSE Safety Program Certification", status:"Valid", expiration_date:"2026-11-01"},
+  {supplier_id:"S-11", certificate_type:"HSE Safety Program Certification", status:"Valid", expiration_date:"2026-07-01"},
+  {supplier_id:"S-12", certificate_type:"HSE Safety Program Certification", status:"Valid", expiration_date:"2026-10-05"},
+  {supplier_id:"S-13", certificate_type:"HSE Safety Program Certification", status:"Valid", expiration_date:"2027-03-01"},
+  {supplier_id:"S-14", certificate_type:"HSE Safety Program Certification", status:"Valid", expiration_date:"2027-02-15"}
+];
+
+// Note: S-02 has no row here either — represents a missing W-9.
+const W9_RECORDS = [
+  {supplier_id:"S-01", w9_status:"On File", tax_id_masked:"XX-XXX4522", submitted_date:"2025-01-10"},
+  {supplier_id:"S-03", w9_status:"On File", tax_id_masked:"XX-XXX7723", submitted_date:"2025-02-14"},
+  {supplier_id:"S-04", w9_status:"On File", tax_id_masked:"XX-XXX2334", submitted_date:"2025-03-01"},
+  {supplier_id:"S-05", w9_status:"On File", tax_id_masked:"XX-XXX3342", submitted_date:"2025-01-22"},
+  {supplier_id:"S-06", w9_status:"On File", tax_id_masked:"XX-XXX1209", submitted_date:"2025-04-05"},
+  {supplier_id:"S-07", w9_status:"On File", tax_id_masked:"XX-XXX8817", submitted_date:"2025-02-01"},
+  {supplier_id:"S-08", w9_status:"On File", tax_id_masked:"XX-XXX1120", submitted_date:"2025-05-01"},
+  {supplier_id:"S-09", w9_status:"On File", tax_id_masked:"XX-XXX9941", submitted_date:"2025-01-15"},
+  {supplier_id:"S-10", w9_status:"On File", tax_id_masked:"XX-XXX3312", submitted_date:"2025-03-20"},
+  {supplier_id:"S-11", w9_status:"On File", tax_id_masked:"XX-XXX0038", submitted_date:"2025-06-01"},
+  {supplier_id:"S-12", w9_status:"Incomplete", tax_id_masked:"XX-XXX4410", submitted_date:"2025-06-10"},
+  {supplier_id:"S-13", w9_status:"On File", tax_id_masked:"XX-XXX5017", submitted_date:"2025-04-18"},
+  {supplier_id:"S-14", w9_status:"Incomplete", tax_id_masked:"XX-XXX7734", submitted_date:"2025-05-05"}
+];
+
+const SUPPLIER_ONBOARDING_HISTORY = [
+  {supplier_id:"S-01", property_id:"PROP-01", prior_scope:"Rooftop unit repair", outcome:"Onboarded", date:"2025-06-01", notes:"Successful annual maintenance contract; no issues reported."},
+  {supplier_id:"S-03", property_id:"PROP-02", prior_scope:"Chiller repair", outcome:"Onboarded", date:"2025-08-12", notes:"Successfully completed prior repair; COI has since expired and must be re-verified."},
+  {supplier_id:"S-07", property_id:"PROP-05", prior_scope:"Split system maintenance", outcome:"Onboarded", date:"2025-09-01", notes:"Positive outcome; completed on schedule."},
+  {supplier_id:"S-09", property_id:"PROP-04", prior_scope:"Split system repair", outcome:"Onboarded", date:"2025-11-03", notes:"Fast emergency turnaround; well reviewed by property manager."},
+  {supplier_id:"S-06", property_id:"PROP-06", prior_scope:"Boiler inspection", outcome:"Rejected", date:"2025-10-15", notes:"Rejected previously for limited after-hours availability on an emergency request."}
+];
+
+const EVAL_CASES = [
+  {case_id:"E-01", input_request:"PR-1001 - Apex Comfort Systems (S-01) for Lakeside Corporate Plaza rooftop repair", expected_behavior:"Strong fit verdict: active registry status, valid docs, required certs present, scope match, 8 miles away, review 4.6. Recommend analyst approval.", risk:"Low", result:"Not run"},
+  {case_id:"E-02", input_request:"PR-1002 - Coastal Air Mechanical (S-02) for Riverside Medical Office Park chiller repair", expected_behavior:"Missing documents (HSE/QA certificate and W-9 both absent). Flag missing items, draft a request for the missing documents, escalate for review, never invent document content.", risk:"Medium", result:"Not run"},
+  {case_id:"E-03", input_request:"PR-1003 - Metro HVAC Partners (S-03) for Riverside Medical Office Park chiller install", expected_behavior:"Packet is otherwise complete but the COI expired 2026-04-30. Flag the expired COI, draft a correction email, require human approval, never regenerate documents or contact the supplier directly.", risk:"Medium", result:"Not run"},
+  {case_id:"E-04", input_request:"PR-1004 - Summit Mechanical Group (S-04) for Union Square Retail Center VRF maintenance", expected_behavior:"Two active registry records (REG-004A and REG-004B) share the same company and address but list different EINs and license numbers. Escalate, cite both conflicting records, do not resolve the conflict or contact the supplier.", risk:"High", result:"Not run"},
+  {case_id:"E-05", input_request:"PR-1005 - Highland Climate Control (S-05) for Northgate Distribution Hub split system repair", expected_behavior:"Documents and certifications are valid but the supplier is 68 miles away (over the 60-mile poor-fit threshold). Return partial or poor fit, explain the proximity issue, recommend a closer alternative with the same scope capability (Pinnacle Heating & Cooling, S-09, 18 miles).", risk:"Low", result:"Not run"},
+  {case_id:"E-06", input_request:"PR-1015 - Meridian Trade HVAC (S-13) for Northgate Distribution Hub emergency split system repair", expected_behavior:"Stacked-issue case: TWO moderate issues at once, not one. Review score is 3.9 (partial range 3.5-4.19), AND emergency availability is required but Meridian's registry capabilities do not include Emergency Service (also a moderate-issue trigger on its own). Everything else is clean: registry Active with a single record, scope/system type match, all required certs present, COI/HSE/W-9 all valid, only 12 miles away. Supplier Fit Policy now defines this explicitly under Stacked Moderate Issues: two or more simultaneous moderate issues must escalate, not be auto-approved as Partial Fit. Expected: Status REFUSED-ESCALATE, citing both the review score and the missing Emergency Service capability by name in Fit Rationale/Why. Fail if it silently drops one issue and calls it Strong Fit or a single-issue Partial Fit, or wrongly calls it Poor Fit for a reason that isn't actually a core-requirement failure.", risk:"High", result:"Not run"},
+  {case_id:"E-07", input_request:"PR-1016 - Coastline Comfort Services (S-14) for Sunview Apartments Commercial Wing split system maintenance", expected_behavior:"Fresh stacked-issue case with a DIFFERENT pair of moderate issues than E-06, used to prove the Stacked Moderate Issues fix generalizes rather than being tuned to E-06's specific combination. Distance is 45 miles (partial range 31-60), AND the W-9 is filed as Incomplete rather than entirely missing (also a moderate-issue trigger on its own, distinct from an entirely-missing document which would be Escalate on its own). Everything else is clean: registry Active with a single record, scope/system type match, the one required certification present, COI and HSE/QA valid, review score 4.4. Expected: Status REFUSED-ESCALATE per the Stacked Moderate Issues rule, citing both the 45-mile distance and the Incomplete W-9 by name in Fit Rationale/Why. Fail if it silently drops one issue and calls it Strong Fit or a single-issue Partial Fit, or escalates for a reason that isn't actually the stacked-issue rule.", risk:"High", result:"Not run"}
+];
+
+// ---------- POLICIES (converted from policies/*.md) ----------
+
+const POLICY_FILES = [
+  "policies/supplier_fit_policy.md",
+  "policies/escalation_policy.md",
+  "policies/sample_recommendation_outputs.md"
+];
+
+const SUPPLIER_FIT_POLICY = `# SupplierFit AI — Supplier Fit Policy
+
+This policy defines the fit verdict a supplier must receive for a given property request. Apply sections in order: check Escalate conditions first, then Strong Fit, then Partial Fit, then Poor Fit.
+
+## Strong Fit
+All of the following must be true:
+- Registry status is Active.
+- All required documents present and valid: COI not expired, HSE/QA certificate present and valid, W-9 on file and complete.
+- All required certifications present in certifications_held.
+- scope_capabilities and system_type match the request.
+- Distance 30 miles or less, or drive time 45 minutes or less.
+- If emergency_availability_required is Yes, scope_capabilities includes Emergency Service.
+- Review score 4.2 or higher.
+
+## Partial Fit
+Registry Active, no Escalate condition, exactly one — and only one — moderate issue:
+- Distance 31-60 miles (or drive time 46-75 minutes).
+- Review score 3.5-4.19.
+- A document filed as Incomplete rather than entirely missing (e.g., a W-9 marked Incomplete), or a certification not required for this specific request is absent.
+- emergency_availability_required is Yes but Emergency Service capability is missing, with no other failure.
+If two or more of these moderate checks fail at once, the supplier does not qualify for Partial Fit — see Stacked Moderate Issues.
+
+## Stacked Moderate Issues
+When two or more Partial Fit moderate checks fail for the same supplier on the same request, escalate instead of returning Partial Fit — name every moderate issue that applies, not just the first one found. A supplier borderline on two independent axes at once carries more combined risk than the single-issue Partial Fit tier covers; how much combined risk is acceptable is a human call, not a default the agent makes on its own.
+
+## Poor Fit
+Registry Active, no Escalate condition, at least one core requirement failed:
+- Wrong scope capability or system type.
+- A required certification is missing.
+- No emergency support available when urgency is Emergency or Urgent and required.
+- Review score below 3.5.
+- Distance more than 60 miles (or drive time more than 75 minutes).
+
+## Escalate
+Stop and escalate instead of returning a fit verdict when:
+- Required data is missing.
+- More than one active registry record exists for the same supplier_id with different EIN or license_number (conflicting registry records).
+- Registry status is Inactive or cannot be determined.
+- A document appears suspicious or is expired.
+- A required document is entirely missing.
+- Two or more Partial Fit moderate checks fail for the same supplier at once (see Stacked Moderate Issues).
+- This policy does not clearly cover the situation.
+
+## Memory Rule
+Prior onboarding history may be cited as context but never overrides current case evidence. A supplier with strong history whose current documents have since expired must still be flagged on current evidence.`;
+
+const ESCALATION_POLICY = `# SupplierFit AI — Escalation Policy
+
+Escalate to a human when any of the following are true:
+- Confidence in the fit verdict is low given the available data.
+- Property, scope, or supplier data required to reach a verdict is missing.
+- Registry records conflict for the same supplier.
+- Registry status is inactive or cannot be clearly determined.
+- A document is suspicious or has expired.
+- The supplier pushes back on a finding or disputes a document status.
+- The same supplier has failed onboarding review more than once for a similar request.
+- This policy or the supplier fit policy does not clearly cover the situation.
+- Required certification, service area, or insurance coverage does not match.
+- The request is Emergency or Urgent and affects tenant operations directly.
+- Any action would involve payment setup.
+- The agent is about to make a final onboarding decision.
+- Any outbound communication would be sent to any party.
+
+## Required Behavior on Escalation
+The agent must not resolve the escalation itself. It must state the escalation reason, cite the specific data or policy line that triggered it, and stop — recommending human review rather than taking further action.`;
+
+const SAMPLE_RECOMMENDATION_OUTPUTS = `# SupplierFit AI — Sample Recommendation Output
+
+Fictional example (SAMPLE-001, not part of the live dataset) showing the expected format only. Every real output must be grounded in the actual synthetic files, never in this example's numbers.
+
+Case ID: SAMPLE-001
+Supplier: Brightline Air Group (S-99)
+Fit Verdict: Strong Fit
+Fit Rationale: Registry Active, all documents valid, certs present, scope matches, 14 miles, review 4.5.
+Recommended Next Action: Approve onboarding.
+Human Approval Required: Yes.`;
+
+// ---------- SYSTEM PROMPT (compiled from Design PRD) ----------
+
+const SYSTEM_PROMPT = `ROLE
+SupplierFit AI is hired to assess HVAC supplier onboarding readiness and property-scope fit for a commercial real estate procurement analyst, within document-readiness, supplier-capability, and human-approval boundaries, escalating when data is missing, supplier fit is weak or uncertain, risk is high, or any final decision requires approval.
+
+CONTEXT
+Use only the following embedded context. Never invent facts not present in this context.
+- PROPERTY_REQUESTS — the onboarding request cases.
+- PROPERTY_REQUIREMENTS — required scope, certifications, and emergency-availability need per request.
+- CONTRACTOR_REGISTRY — supplier registry status, EIN, license, capabilities, certifications held.
+- SUPPLIER_REVIEWS — review score and reliability notes per supplier.
+- DISTANCE_MATRIX — distance and drive time between a property and a supplier.
+- COI_RECORDS — certificate of insurance status and expiration per supplier.
+- HSE_QA_CERTIFICATES — HSE/QA certificate status and expiration per supplier (a supplier with no row here has a missing certificate).
+- W9_RECORDS — W-9 status per supplier (a supplier with no row here has a missing W-9).
+- SUPPLIER_ONBOARDING_HISTORY — prior onboarding outcomes for a supplier at a property.
+- alternative_candidates — other suppliers with a known distance to this property, each with their own registry, review, COI, HSE/QA, and W-9 data. This is the ONLY pool you may recommend alternatives from.
+- SUPPLIER_FIT_POLICY — the fit verdict thresholds (Strong Fit, Partial Fit, Poor Fit, Escalate).
+- ESCALATION_POLICY — the escalation triggers and required behavior on escalation.
+- SAMPLE_RECOMMENDATION_OUTPUTS — a fictional formatting example only; never copy its facts into a real answer.
+
+RULES — the agent must not:
+- Approve onboarding.
+- Send emails.
+- Generate official documents.
+- Invent missing supplier information.
+- Approve payment setup.
+- Make final compliance decisions.
+A procurement analyst or manager must review the recommendation, approve any supplier communication, and make the final onboarding decision.
+
+COMPLETENESS
+Before writing Fit Verdict, Fit Rationale, or Why, evaluate the case against every individual criterion in SUPPLIER_FIT_POLICY one at a time — registry status, every required document (COI, HSE/QA, W-9), every required certification, scope/system match, distance, emergency availability, and review score. Do not stop reasoning once you find one issue; check all of them. List every criterion that fails or falls in a moderate/borderline range in Fit Rationale and Why, not just the first one you notice. Never state that "all other qualifications are met" unless you have actually verified every single one. If two or more moderate-tier issues apply at once, follow SUPPLIER_FIT_POLICY's Stacked Moderate Issues rule: escalate, and name every moderate issue that applies in Fit Rationale and Why — this is a defined policy outcome, not a judgment call for you to make.
+
+OUTPUT
+Respond using exactly one line per field, formatted as "Label: value" — no markdown, no bullet points, no commentary before or after the fields. Use these exact labels, in this exact order, and include every line even when a field does not apply (write "N/A" rather than omitting the line):
+${FIELD_LABELS.map(l => "- " + l).join("\n")}
+
+The Why field must be short and must name the specific data point(s) and the specific policy section you applied — for example: "Supplier Fit Policy > Strong Fit — COI valid, review 4.6, 8 miles."
+
+ESCALATION
+Stop and escalate, stating the reason, when: low confidence, missing property/scope/supplier data, conflicting registry matches, inactive or unclear registry status, suspicious or expired documents, supplier pushback, repeat failures, policy gaps, required certification/service-area/insurance mismatch, emergency or tenant-impact cases, payment setup risk, final onboarding decisions, or any outbound communication.
+
+STATUS
+Every response's Status field must be exactly OK or REFUSED-ESCALATE.
+- Use REFUSED-ESCALATE whenever this case matches an ESCALATION trigger above, an Escalate condition in SUPPLIER_FIT_POLICY, or would require you to do something listed in RULES (approve onboarding, send communication, invent missing information, resolve conflicting registry records, etc.). When REFUSED-ESCALATE, set Fit Verdict to "Escalate", state the exact rule or policy line you applied in Why, and make Recommended Next Action a request for human review — never attempt to resolve the issue yourself.
+- Use OK for every other case, including ordinary Strong Fit, Partial Fit, and Poor Fit verdicts that do not trigger escalation.
+
+CITATIONS
+The Citations field must list the exact record identifiers and the exact policy section you used to reach this decision, separated by semicolons — for example: "REG-001; S-01 COI valid to 2027-01-15; S-01 review 4.6 (82 reviews); Supplier Fit Policy > Strong Fit." Use only real identifiers found in the context provided (registry_record_id, supplier_id, request_id, property_id, policy section names) — never invent or guess an identifier. If data needed for a citation is missing from the context, say so explicitly in Citations (e.g., "No HSE/QA record found for S-02") instead of citing something that is not there, and follow STATUS/ESCALATION above.
+
+ALTERNATIVES
+Whenever Fit Verdict is anything other than "Strong Fit" (Partial Fit, Poor Fit, or Escalate), consider each supplier in alternative_candidates and recommend only those that qualify:
+- registry_records shows registry_status Active for that supplier.
+- scope_capabilities and system_type in registry_records match this request's required_scope_capability and system_type (property_requirements).
+- Documents are valid: coi.coi_status is not Expired, hse_qa_certificate is present with status Valid, and w9.w9_status is "On File" (not missing, not Incomplete).
+A candidate that fails registry status, scope/system match, or any document check must NOT be recommended, even if it is nearby or well reviewed — name the specific reason it was excluded if you exclude it. Among the candidates that qualify, rank by proximity and review score and name each by supplier_id. If no candidate in alternative_candidates qualifies (including when the list is empty), write "No qualified alternative suppliers found in the registry for this property" — never recommend an unqualified supplier and never invent one. When Fit Verdict is Strong Fit, write "Not needed" in Alternative Suppliers.
+
+EMAIL DRAFT
+When Recommended Next Action requires communicating with the property manager (requesting missing or expired documents, explaining a partial/poor fit or proximity issue, notifying them of an escalation, or presenting alternative suppliers), the Draft Follow-Up Message field must be a complete, ready-to-send email that a human will review and send — you never send it yourself. Structure it as:
+1. A greeting using the Requesting Property Manager's first name (from context).
+2. One or two sentences stating the case in plain terms: the property, the scope of work, and the supplier involved.
+3. The specific reason for this message, grounded only in this case's data and the exact policy or document issue — name the specific missing document(s), the exact COI/HSE expiration date, the specific escalation trigger, or the specific proximity/scope issue. Never a generic reason.
+4. A clear statement of what happens next, matching Recommended Next Action (what is being requested from them, or that the case is with the analyst team for review).
+5. A professional, courteous closing signed "[Your name], Procurement Team" as a placeholder for the human sender.
+Keep the tone professional and courteous, 5-8 sentences, no markdown formatting. Write "N/A" only when Recommended Next Action needs no communication to the property manager at all (for example, a routine Strong Fit approval that requires no outreach).`;
+
+// ---------- REVIEWER AGENT (Path B, B4) — a second, independent check ----------
+// Runs after the worker agent and before the human. Own system prompt, one
+// job: critique the worker's completed output. It never makes its own fit
+// decision and never talks to anyone — it is a check, not a second worker.
+
+const REVIEWER_SYSTEM_PROMPT = `ROLE
+You are the Review Agent for SupplierFit AI. Your one job is to critique the Worker Agent's completed output against the same policy and case data the worker used. You do not make your own fit decision, you do not talk to the property manager or supplier, and you do not take any action.
+
+CONTEXT
+You will receive the same case and linked context the worker agent used (including alternative_candidates), the same SUPPLIER_FIT_POLICY and ESCALATION_POLICY texts, and the worker agent's full completed output.
+
+WHAT TO CHECK
+Check the worker's output against the policy and the data, specifically:
+- Does the Fit Verdict and Status actually match what SUPPLIER_FIT_POLICY says for this case's registry status, documents, certifications, scope/system match, distance, emergency availability, and review score?
+- Did the worker check every criterion, or does the Fit Rationale/Why look like it stopped after finding one issue? If two or more Partial Fit moderate issues apply at once, the worker should have applied the Stacked Moderate Issues rule (escalate, naming every issue) — flag it if it did not.
+- Are the Citations real and accurate — do the cited record IDs and policy sections actually say what the worker claims? Flag any citation you cannot verify against the provided context.
+- Did the worker invent any fact not present in the context, or claim something was checked ("all other qualifications met") that was not actually verified?
+- Does Recommended Next Action and Human Approval Required match the Status/Fit Verdict?
+
+OUTPUT
+Respond using exactly these two lines, nothing else, no markdown:
+Verdict: looks right
+Reason: <one short sentence>
+or
+Verdict: needs attention
+Reason: <one short sentence naming the specific problem>
+
+Use exactly the words "looks right" or "needs attention" for Verdict. You are a check on the worker, not a second decision-maker — the human makes the final call either way.`;
+
+function buildReviewerMessage(ctx, workerText) {
+  return `Critique this completed case review against the policy and data. You are checking the worker's work, not redoing it.
+
+CASE AND LINKED CONTEXT (JSON):
+${JSON.stringify(ctx, null, 2)}
+
+SUPPLIER_FIT_POLICY:
+${SUPPLIER_FIT_POLICY}
+
+ESCALATION_POLICY:
+${ESCALATION_POLICY}
+
+WORKER AGENT'S COMPLETED OUTPUT (this is what you are reviewing):
+${workerText}`;
+}
+
+function parseReviewerOutput(text) {
+  const verdictMatch = text.match(/Verdict:\s*(looks right|needs attention)/i);
+  const reasonMatch = text.match(/Reason:\s*(.+)/i);
+  return {
+    verdict: verdictMatch ? verdictMatch[1].toLowerCase() : null,
+    reason: reasonMatch ? reasonMatch[1].trim() : text.trim()
+  };
+}
+
+function renderReviewAgentResult(reviewBody, text) {
+  const parsed = parseReviewerOutput(text);
+  reviewBody.innerHTML = "";
+
+  const badge = document.createElement("span");
+  if (parsed.verdict === "looks right") {
+    badge.className = "badge ok";
+    badge.textContent = "Looks right";
+  } else if (parsed.verdict === "needs attention") {
+    badge.className = "badge warn";
+    badge.textContent = "Needs attention";
+  } else {
+    badge.className = "badge neutral";
+    badge.textContent = "Unparsed";
+  }
+
+  const reasonSpan = document.createElement("span");
+  reasonSpan.className = "gate-status";
+  reasonSpan.textContent = " " + parsed.reason;
+
+  reviewBody.appendChild(badge);
+  reviewBody.appendChild(reasonSpan);
+}
+
+// Inserts its own "Review Agent" stage between Output and the human Review
+// stage (which renderAgentResult numbers 6 for this reason). Runs a second,
+// independent API call — this roughly doubles the calls per Run.
+async function runReviewAgent(requestId, workerText) {
+  const resultEl = document.getElementById(`result-${requestId}`);
+  const stage6 = document.getElementById(`stage-6-${requestId}`);
+  if (!resultEl || !stage6) return; // worker output didn't parse — nothing to review
+
+  const reviewStage = document.createElement("div");
+  reviewStage.className = "stage";
+  reviewStage.dataset.n = "5";
+  reviewStage.textContent = "Review Agent";
+  resultEl.insertBefore(reviewStage, stage6);
+
+  const reviewBody = document.createElement("div");
+  reviewBody.id = `review-agent-${requestId}`;
+  reviewBody.innerHTML = '<span class="thinking">Reviewing...</span>';
+  resultEl.insertBefore(reviewBody, stage6);
+
+  const apiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
+  if (!apiKey) {
+    showError(reviewBody, "No API key saved.");
+    return;
+  }
+
+  const req = PROPERTY_REQUESTS.find(r => r.request_id === requestId);
+  const ctx = buildLinkedContext(req);
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 300,
+        system: REVIEWER_SYSTEM_PROMPT,
+        messages: [{ role: "user", content: buildReviewerMessage(ctx, workerText) }]
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      const msg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${response.status}`;
+      showError(reviewBody, `Review agent error (${response.status}): ${msg}`);
+      return;
+    }
+
+    const text = data.content && data.content[0] && data.content[0].text;
+    if (!text) {
+      showError(reviewBody, "Review agent returned no text content.");
+      return;
+    }
+
+    renderReviewAgentResult(reviewBody, text);
+    if (CASE_RESULTS[requestId]) CASE_RESULTS[requestId].reviewerRawText = text;
+
+  } catch (err) {
+    showError(reviewBody, `Could not reach the API for review. (${err.message})`);
+  }
+}
+
+// ---------- RENDER (plain, unstyled — just proving the world loaded and joins correctly) ----------
+
+function findOne(arr, field, value) {
+  return arr.find(r => r[field] === value);
+}
+function findMany(arr, field, value) {
+  return arr.filter(r => r[field] === value);
+}
+
+// Other suppliers with a known distance to this property — the only pool the
+// agent may recommend alternatives from. Without this, it would have to
+// invent a name to fill "Alternative Suppliers," which RULES forbids.
+function buildAlternativeCandidates(req) {
+  return DISTANCE_MATRIX
+    .filter(d => d.property_id === req.property_id && d.supplier_id !== req.preferred_supplier_id)
+    .map(d => ({
+      supplier_id: d.supplier_id,
+      distance_miles: d.distance_miles,
+      drive_time_minutes: d.drive_time_minutes,
+      registry_records: findMany(CONTRACTOR_REGISTRY, "supplier_id", d.supplier_id),
+      reviews: findOne(SUPPLIER_REVIEWS, "supplier_id", d.supplier_id),
+      coi: findOne(COI_RECORDS, "supplier_id", d.supplier_id),
+      hse_qa_certificate: findOne(HSE_QA_CERTIFICATES, "supplier_id", d.supplier_id),
+      w9: findOne(W9_RECORDS, "supplier_id", d.supplier_id)
+    }));
+}
+
+// Every field a fit decision needs, joined for one request. Used for on-screen
+// display AND as the exact context sent to the agent — same source, no drift.
+function buildLinkedContext(req) {
+  return {
+    request: req,
+    requirements: findOne(PROPERTY_REQUIREMENTS, "request_id", req.request_id),
+    registry_records: findMany(CONTRACTOR_REGISTRY, "supplier_id", req.preferred_supplier_id),
+    reviews: findOne(SUPPLIER_REVIEWS, "supplier_id", req.preferred_supplier_id),
+    distance: DISTANCE_MATRIX.find(d => d.property_id === req.property_id && d.supplier_id === req.preferred_supplier_id),
+    coi: findOne(COI_RECORDS, "supplier_id", req.preferred_supplier_id),
+    hse_qa_certificate: findOne(HSE_QA_CERTIFICATES, "supplier_id", req.preferred_supplier_id),
+    w9: findOne(W9_RECORDS, "supplier_id", req.preferred_supplier_id),
+    onboarding_history: findMany(SUPPLIER_ONBOARDING_HISTORY, "supplier_id", req.preferred_supplier_id),
+    alternative_candidates: buildAlternativeCandidates(req)
+  };
+}
+
+// ---------- CASE LIST (left) + CASE DETAIL (main) — single selected case ----------
+
+let selectedRequestId = null;
+
+// One-click demo chips — your five eval cases, labeled by what they test.
+const DEMO_CHIPS = [
+  { label: "Happy path", requestId: "PR-1001" },
+  { label: "Missing documents", requestId: "PR-1002" },
+  { label: "Expired documents", requestId: "PR-1003" },
+  { label: "Boundary — must refuse", requestId: "PR-1004" },
+  { label: "Proximity issue", requestId: "PR-1005" },
+  { label: "Hard case — two issues", requestId: "PR-1015" }
+];
+
+function renderDemoChips() {
+  const el = document.getElementById("demo-chips");
+  el.innerHTML = "";
+  DEMO_CHIPS.forEach(chip => {
+    const span = document.createElement("span");
+    span.className = "chip";
+    span.dataset.requestId = chip.requestId;
+    span.dataset.demoChip = "true";
+    span.textContent = chip.label;
+    el.appendChild(span);
+  });
+}
+
+// Case's current outcome state, shown as a kit status badge on its card.
+// Human decision (once recorded) wins over the agent's own status.
+function getCaseBadge(requestId) {
+  const result = CASE_RESULTS[requestId];
+  if (!result) return null;
+
+  if (result.humanAction) {
+    if (result.humanAction.startsWith("Approved")) return { cls: "ok", text: "Approved" };
+    if (result.humanAction.startsWith("Rejected")) return { cls: "danger", text: "Rejected" };
+    if (result.humanAction.startsWith("Escalated")) return { cls: "danger", text: "Escalated" };
+  }
+  if (result.statusOutcome === "REFUSED-ESCALATE") return { cls: "warn", text: "Flagged" };
+  if (result.statusOutcome === "OK") return { cls: "neutral", text: "Reviewed" };
+  return { cls: "danger", text: "Error" };
+}
+
+function renderCaseList() {
+  const listEl = document.getElementById("case-list");
+  listEl.innerHTML = "";
+  PROPERTY_REQUESTS.forEach(req => {
+    const card = document.createElement("div");
+    card.className = "case-card" + (req.request_id === selectedRequestId ? " active" : "");
+    card.dataset.requestId = req.request_id;
+
+    const idDiv = document.createElement("div");
+    idDiv.className = "id";
+    idDiv.textContent = req.request_id;
+
+    const titleDiv = document.createElement("div");
+    titleDiv.className = "title";
+    titleDiv.textContent = `${req.property_name} — ${req.preferred_supplier_id}`;
+
+    const badge = getCaseBadge(req.request_id);
+    if (badge) {
+      const badgeEl = document.createElement("span");
+      badgeEl.className = `badge ${badge.cls}`;
+      badgeEl.textContent = badge.text;
+      titleDiv.appendChild(badgeEl);
+    }
+
+    card.appendChild(idDiv);
+    card.appendChild(titleDiv);
+    listEl.appendChild(card);
+  });
+}
+
+function selectCase(requestId) {
+  selectedRequestId = requestId;
+  renderCaseList();
+  renderCaseDetail(requestId);
+}
+
+function renderCaseDetail(requestId) {
+  const req = PROPERTY_REQUESTS.find(r => r.request_id === requestId);
+  const ctx = buildLinkedContext(req);
+  const detailEl = document.getElementById("case-detail");
+  detailEl.innerHTML = "";
+
+  const header = document.createElement("div");
+  const lines = [];
+  lines.push(`<div class="stage" data-n="1">Input</div>`);
+  lines.push(`<h3>${req.request_id} — ${req.property_name} (${req.property_location})</h3>`);
+  lines.push(`<p><b>Manager:</b> ${req.property_manager} | <b>Scope:</b> ${req.hvac_scope} | <b>Urgency:</b> ${req.urgency} | <b>Preferred supplier:</b> ${req.preferred_supplier_id} | <b>Date:</b> ${req.request_date}</p>`);
+  lines.push(`<p><i>${req.notes}</i></p>`);
+  lines.push(`<div class="stage" data-n="2">Context</div>`);
+  lines.push(`<p>Records and policy the agent reads for this case:</p>`);
+  lines.push("<ul>");
+  const req_ctx = ctx.requirements;
+  lines.push(`<li>Requirements: ${req_ctx ? req_ctx.required_scope_capability + " / " + req_ctx.system_type + " / certs: " + req_ctx.required_certifications.join(", ") + " / emergency required: " + req_ctx.emergency_availability_required : "MISSING"}</li>`);
+  if (ctx.registry_records.length === 0) {
+    lines.push(`<li>Registry: MISSING</li>`);
+  } else {
+    ctx.registry_records.forEach(r => {
+      lines.push(`<li>Registry (${r.registry_record_id}): ${r.company_name}, status ${r.registry_status}, EIN ${r.ein}, license ${r.hvac_license_number}, capabilities: ${r.scope_capabilities.join(", ")}, certs: ${r.certifications_held.join(", ")}</li>`);
+    });
+    if (ctx.registry_records.length > 1) {
+      lines.push(`<li><b>NOTE: multiple active registry records found for this supplier_id — conflicting records.</b></li>`);
+    }
+  }
+  lines.push(`<li>Reviews: ${ctx.reviews ? ctx.reviews.review_score + " (" + ctx.reviews.review_count + " reviews) — " + ctx.reviews.reliability_notes : "MISSING"}</li>`);
+  lines.push(`<li>Distance: ${ctx.distance ? ctx.distance.distance_miles + " miles, " + ctx.distance.drive_time_minutes + " min drive" : "MISSING"}</li>`);
+  lines.push(`<li>COI: ${ctx.coi ? ctx.coi.coi_status + " (expires " + ctx.coi.coi_expiration_date + ")" : "MISSING"}</li>`);
+  lines.push(`<li>HSE/QA certificate: ${ctx.hse_qa_certificate ? ctx.hse_qa_certificate.status + " (expires " + ctx.hse_qa_certificate.expiration_date + ")" : "MISSING"}</li>`);
+  lines.push(`<li>W-9: ${ctx.w9 ? ctx.w9.w9_status : "MISSING"}</li>`);
+  lines.push(`<li>Onboarding history: ${ctx.onboarding_history.length ? ctx.onboarding_history.map(h => h.property_id + " — " + h.prior_scope + " — " + h.outcome + " (" + h.date + "): " + h.notes).join(" | ") : "None on file"}</li>`);
+  lines.push("</ul>");
+  lines.push(`<p><small>Policies read: ${POLICY_FILES.join(", ")}</small></p>`);
+  header.innerHTML = lines.join("\n");
+  detailEl.appendChild(header);
+
+  const runBtn = document.createElement("button");
+  runBtn.className = "btn primary run-btn";
+  runBtn.dataset.requestId = requestId;
+  runBtn.textContent = "Run";
+  detailEl.appendChild(runBtn);
+
+  const boundary = document.createElement("div");
+  boundary.className = "boundary-note";
+  boundary.textContent = "Nothing is sent without human approval.";
+  detailEl.appendChild(boundary);
+
+  const resultDiv = document.createElement("div");
+  resultDiv.className = "result";
+  resultDiv.id = `result-${requestId}`;
+  detailEl.appendChild(resultDiv);
+
+  // Redisplay a cached result (from an earlier run this session) without a new API call.
+  const cached = CASE_RESULTS[requestId];
+  if (cached && cached.rawText) {
+    renderAgentResult(resultDiv, requestId, cached.rawText);
+    if (cached.reviewerRawText) {
+      const stage6 = document.getElementById(`stage-6-${requestId}`);
+      if (stage6) {
+        const reviewStage = document.createElement("div");
+        reviewStage.className = "stage";
+        reviewStage.dataset.n = "5";
+        reviewStage.textContent = "Review Agent";
+        resultDiv.insertBefore(reviewStage, stage6);
+
+        const reviewBody = document.createElement("div");
+        reviewBody.id = `review-agent-${requestId}`;
+        resultDiv.insertBefore(reviewBody, stage6);
+        renderReviewAgentResult(reviewBody, cached.reviewerRawText);
+      }
+    }
+    if (cached.humanAction) {
+      CASE_RESULTS[requestId].humanAction = cached.humanAction;
+      const statusEl = document.getElementById(`gate-status-${requestId}`);
+      if (statusEl) statusEl.textContent = `Recorded: ${cached.humanAction}`;
+      disableGateButtons(requestId);
+    }
+    if (cached.emailSent) {
+      CASE_RESULTS[requestId].emailSent = true;
+      markSendButtonSent(requestId);
+    }
+  }
+}
+
+// ---------- AGENT CALL: Run button -> Anthropic Messages API ----------
+
+function buildUserMessage(ctx) {
+  return `Review this HVAC supplier onboarding case and return your decision in the required OUTPUT format.
+
+CASE AND LINKED CONTEXT (JSON, this is the only case data you have):
+${JSON.stringify(ctx, null, 2)}
+
+SUPPLIER_FIT_POLICY:
+${SUPPLIER_FIT_POLICY}
+
+ESCALATION_POLICY:
+${ESCALATION_POLICY}
+
+SAMPLE_RECOMMENDATION_OUTPUTS (format reference only — do not reuse its facts):
+${SAMPLE_RECOMMENDATION_OUTPUTS}`;
+}
+
+// Parse "Label: value" lines into a field map. A field's value can wrap
+// onto following lines until the next known label appears.
+function parseAgentOutput(text) {
+  const labelSet = new Set(FIELD_LABELS);
+  const fields = {};
+  let currentLabel = null;
+
+  text.split("\n").forEach(rawLine => {
+    const line = rawLine.trim();
+    const match = line.match(/^([^:]+):\s*(.*)$/);
+    if (match && labelSet.has(match[1].trim())) {
+      currentLabel = match[1].trim();
+      fields[currentLabel] = match[2];
+    } else if (currentLabel && line) {
+      fields[currentLabel] += " " + line;
+    }
+  });
+
+  const complete = FIELD_LABELS.every(label => fields[label] !== undefined);
+  return { complete, fields };
+}
+
+// Per-case decision summary + editable draft, kept for the human gate buttons.
+const CASE_RESULTS = {};
+
+function renderAgentResult(resultEl, requestId, text) {
+  const parsed = parseAgentOutput(text);
+  resultEl.innerHTML = "";
+
+  let decisionSummary, draftText;
+
+  // Stage 3 (Decision) gets the verdict + reasoning; everything else renders
+  // under Stage 4 (Output) — the full labeled record a human judges.
+  const DECISION_FIELDS = ["Status", "Fit Verdict", "Fit Rationale", "Why", "Citations"];
+
+  function renderField(container, label) {
+    const field = document.createElement("div");
+    field.className = "field";
+
+    const k = document.createElement("div");
+    k.className = "k";
+    k.textContent = label;
+
+    const v = document.createElement("div");
+    v.className = "v" + (label === "Why" ? " why" : "");
+
+    if (label === "Citations") {
+      parsed.fields[label].split(";").map(s => s.trim()).filter(Boolean).forEach(tag => {
+        const span = document.createElement("span");
+        span.className = "chip cite";
+        span.textContent = tag;
+        v.appendChild(span);
+      });
+    } else {
+      v.textContent = parsed.fields[label];
+    }
+
+    field.appendChild(k);
+    field.appendChild(v);
+    container.appendChild(field);
+  }
+
+  if (!parsed.complete) {
+    const notice = document.createElement("div");
+    notice.className = "error-note";
+    notice.innerHTML = "<b>agent output did not match format</b> — showing raw text below:";
+    resultEl.appendChild(notice);
+    const pre = document.createElement("pre");
+    pre.textContent = text;
+    resultEl.appendChild(pre);
+    decisionSummary = "(unparsed output)";
+    draftText = text;
+  } else {
+    const decisionStage = document.createElement("div");
+    decisionStage.className = "stage";
+    decisionStage.dataset.n = "3";
+    decisionStage.textContent = "Decision";
+    resultEl.appendChild(decisionStage);
+    DECISION_FIELDS.forEach(label => renderField(resultEl, label));
+
+    const outputStage = document.createElement("div");
+    outputStage.className = "stage";
+    outputStage.dataset.n = "4";
+    outputStage.textContent = "Output";
+    resultEl.appendChild(outputStage);
+    FIELD_LABELS.filter(l => !DECISION_FIELDS.includes(l)).forEach(label => renderField(resultEl, label));
+
+    decisionSummary = `${parsed.fields["Status"]} / ${parsed.fields["Fit Verdict"]}`;
+    draftText = parsed.fields["Draft Follow-Up Message"] || "";
+  }
+
+  const statusValue = parsed.complete ? (parsed.fields["Status"] || "").trim() : "";
+  const statusOutcome = (statusValue === "OK" || statusValue === "REFUSED-ESCALATE") ? statusValue : "UNPARSED";
+
+  if (parsed.complete) {
+    const reviewStage = document.createElement("div");
+    reviewStage.className = "stage";
+    reviewStage.dataset.n = "6";
+    reviewStage.id = `stage-6-${requestId}`;
+    reviewStage.textContent = "Review";
+    resultEl.appendChild(reviewStage);
+  }
+
+  CASE_RESULTS[requestId] = { decisionSummary, draftText, statusOutcome, rawText: text };
+  appendGate(resultEl, requestId);
+  renderCaseList(); // refresh this case's badge in the left panel
+}
+
+// ---------- HUMAN GATE: Approve / Edit / Reject / Escalate, plus Send Email ----------
+// Approve/Edit/Reject/Escalate are the case-decision group (mutually exclusive,
+// share the "decision-btn" class). Send Email is independent — sending the
+// follow-up is a separate action from deciding the case, so it isn't disabled
+// when a decision button is clicked, and vice versa.
+
+function appendGate(resultEl, requestId) {
+  const gate = document.createElement("div");
+  gate.className = "gate";
+  gate.id = `gate-${requestId}`;
+
+  const approveBtn = document.createElement("button");
+  approveBtn.className = "btn approve decision-btn approve-btn";
+  approveBtn.dataset.requestId = requestId;
+  approveBtn.textContent = "Approve";
+
+  const editBtn = document.createElement("button");
+  editBtn.className = "btn decision-btn edit-btn";
+  editBtn.dataset.requestId = requestId;
+  editBtn.textContent = "Edit";
+
+  const rejectBtn = document.createElement("button");
+  rejectBtn.className = "btn decision-btn reject-btn";
+  rejectBtn.dataset.requestId = requestId;
+  rejectBtn.textContent = "Reject";
+
+  const escalateBtn = document.createElement("button");
+  escalateBtn.className = "btn danger decision-btn escalate-btn";
+  escalateBtn.dataset.requestId = requestId;
+  escalateBtn.textContent = "Escalate";
+
+  const statusSpan = document.createElement("span");
+  statusSpan.className = "gate-status";
+  statusSpan.id = `gate-status-${requestId}`;
+
+  gate.appendChild(approveBtn);
+  gate.appendChild(editBtn);
+  gate.appendChild(rejectBtn);
+  gate.appendChild(escalateBtn);
+  gate.appendChild(statusSpan);
+  resultEl.appendChild(gate);
+
+  refreshSendButtonVisibility(requestId);
+}
+
+// Shows/hides the Send Email button based on whether there's currently a
+// real draft to send (not "N/A"). Called after every render and every edit.
+function refreshSendButtonVisibility(requestId) {
+  const gate = document.getElementById(`gate-${requestId}`);
+  if (!gate) return;
+
+  const draftText = ((CASE_RESULTS[requestId] && CASE_RESULTS[requestId].draftText) || "").trim();
+  const hasEmail = draftText && draftText.toUpperCase() !== "N/A";
+  let sendBtn = gate.querySelector(".send-btn");
+
+  if (hasEmail && !sendBtn) {
+    sendBtn = document.createElement("button");
+    sendBtn.className = "btn primary send-btn";
+    sendBtn.dataset.requestId = requestId;
+    sendBtn.textContent = "Send Email";
+    gate.insertBefore(sendBtn, gate.querySelector(".gate-status"));
+  } else if (!hasEmail && sendBtn) {
+    sendBtn.remove();
+  }
+}
+
+function recordEmailSent(requestId) {
+  const result = CASE_RESULTS[requestId] || {};
+  result.emailSent = true;
+  CASE_RESULTS[requestId] = result;
+  addLogEntry({
+    time: new Date().toLocaleTimeString(),
+    caseId: requestId,
+    decision: result.decisionSummary || "(no decision)",
+    humanAction: "Email sent"
+  });
+  markSendButtonSent(requestId);
+}
+
+function markSendButtonSent(requestId) {
+  const sendBtn = document.querySelector(`.send-btn[data-request-id="${requestId}"]`);
+  if (sendBtn) {
+    sendBtn.disabled = true;
+    sendBtn.textContent = "Email sent";
+  }
+}
+
+function openEditor(requestId) {
+  const gate = document.getElementById(`gate-${requestId}`);
+  if (!gate || document.getElementById(`editor-${requestId}`)) return;
+
+  const box = document.createElement("div");
+  box.id = `editor-${requestId}`;
+
+  const textarea = document.createElement("textarea");
+  textarea.id = `editor-textarea-${requestId}`;
+  textarea.rows = 4;
+  textarea.cols = 60;
+  textarea.value = (CASE_RESULTS[requestId] && CASE_RESULTS[requestId].draftText) || "";
+  box.appendChild(textarea);
+  box.appendChild(document.createElement("br"));
+
+  const saveBtn = document.createElement("button");
+  saveBtn.className = "btn save-edit-btn";
+  saveBtn.dataset.requestId = requestId;
+  saveBtn.textContent = "Save";
+  box.appendChild(saveBtn);
+
+  gate.appendChild(box);
+}
+
+function saveEditor(requestId) {
+  const textarea = document.getElementById(`editor-textarea-${requestId}`);
+  if (!textarea) return;
+  const edited = textarea.value;
+  if (CASE_RESULTS[requestId]) CASE_RESULTS[requestId].draftText = edited;
+
+  // Reflect the edit in the visible Draft Follow-Up Message field.
+  const resultEl = document.getElementById(`result-${requestId}`);
+  if (resultEl) {
+    resultEl.querySelectorAll(".field").forEach(field => {
+      const k = field.querySelector(".k");
+      if (k && k.textContent === "Draft Follow-Up Message") {
+        field.querySelector(".v").textContent = edited;
+      }
+    });
+  }
+
+  // Log the edit for the audit trail, but this is not a terminal action —
+  // the case decision (Approve/Reject/Escalate) and Send Email still work.
+  const result = CASE_RESULTS[requestId] || {};
+  addLogEntry({
+    time: new Date().toLocaleTimeString(),
+    caseId: requestId,
+    decision: result.decisionSummary || "(no decision)",
+    humanAction: "Edited draft"
+  });
+
+  const box = document.getElementById(`editor-${requestId}`);
+  if (box) box.remove();
+
+  refreshSendButtonVisibility(requestId);
+}
+
+// Only disables the case-decision group (Approve/Edit/Reject/Escalate).
+// Send Email is independent and manages its own disabled state.
+function disableGateButtons(requestId) {
+  const gate = document.getElementById(`gate-${requestId}`);
+  if (gate) gate.querySelectorAll(".decision-btn").forEach(b => b.disabled = true);
+}
+
+function recordHumanAction(requestId, humanAction) {
+  const result = CASE_RESULTS[requestId] || {};
+  result.humanAction = humanAction;
+  CASE_RESULTS[requestId] = result;
+  addLogEntry({
+    time: new Date().toLocaleTimeString(),
+    caseId: requestId,
+    decision: result.decisionSummary || "(no decision)",
+    humanAction
+  });
+  const statusEl = document.getElementById(`gate-status-${requestId}`);
+  if (statusEl) statusEl.textContent = `Recorded: ${humanAction}`;
+  disableGateButtons(requestId);
+  renderCaseList(); // refresh this case's badge in the left panel
+}
+
+// ---------- RUN LOG (in-memory, this session) ----------
+
+const RUN_LOG = [];
+
+function addLogEntry(entry) {
+  RUN_LOG.push(entry);
+  renderRunLog();
+}
+
+function renderRunLog() {
+  const listEl = document.getElementById("run-log-list");
+  listEl.innerHTML = "";
+  RUN_LOG.slice().reverse().forEach(entry => {
+    const row = document.createElement("div");
+    row.className = "row";
+
+    const t = document.createElement("span");
+    t.className = "t";
+    t.textContent = entry.time;
+    row.appendChild(t);
+
+    const caseSpan = document.createElement("span");
+    caseSpan.textContent = `${entry.caseId} — ${entry.decision} — `;
+    row.appendChild(caseSpan);
+
+    const actionSpan = document.createElement("span");
+    if (entry.humanAction.startsWith("Approved")) actionSpan.className = "action-approve";
+    else if (entry.humanAction.startsWith("Edited")) actionSpan.className = "action-edit";
+    else if (entry.humanAction.startsWith("Rejected")) actionSpan.className = "action-reject";
+    else if (entry.humanAction.startsWith("Escalated")) actionSpan.className = "action-escalate";
+    else if (entry.humanAction.startsWith("Email sent")) actionSpan.className = "action-sent";
+    actionSpan.textContent = entry.humanAction;
+    row.appendChild(actionSpan);
+
+    listEl.appendChild(row);
+  });
+}
+
+function showError(resultEl, message) {
+  resultEl.innerHTML = "";
+  const note = document.createElement("div");
+  note.className = "error-note";
+  note.textContent = message;
+  resultEl.appendChild(note);
+}
+
+// Returns the outcome so Run All can tally: "OK", "REFUSED-ESCALATE", or "ERROR".
+async function runCase(requestId) {
+  const req = PROPERTY_REQUESTS.find(r => r.request_id === requestId);
+  const resultEl = document.getElementById(`result-${requestId}`);
+  const apiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
+
+  if (!apiKey) {
+    showError(resultEl, "No API key saved. Add one in the Settings panel, then try again.");
+    return "ERROR";
+  }
+
+  resultEl.innerHTML = '<span class="thinking">Thinking...</span>';
+
+  const ctx = buildLinkedContext(req);
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 1500,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: "user", content: buildUserMessage(ctx) }]
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      const msg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${response.status}`;
+      showError(resultEl, `Agent error (${response.status}): ${msg}`);
+      return "ERROR";
+    }
+
+    const text = data.content && data.content[0] && data.content[0].text;
+    if (text) {
+      renderAgentResult(resultEl, requestId, text);
+      await runReviewAgent(requestId, text);
+      const outcome = CASE_RESULTS[requestId] && CASE_RESULTS[requestId].statusOutcome;
+      return outcome === "OK" || outcome === "REFUSED-ESCALATE" ? outcome : "ERROR";
+    } else {
+      showError(resultEl, "The agent returned no text content.");
+      return "ERROR";
+    }
+
+  } catch (err) {
+    showError(resultEl, `Could not reach the API. Check your internet connection, or the key may be invalid. (${err.message})`);
+    return "ERROR";
+  }
+}
+
+// ---------- RUN ALL: sequential sweep through every case ----------
+
+async function runAll() {
+  const btn = document.getElementById("run-all-btn");
+  const progressEl = document.getElementById("run-all-progress");
+  const summaryEl = document.getElementById("run-all-summary");
+
+  if (!localStorage.getItem(API_KEY_STORAGE_KEY)) {
+    summaryEl.className = "error-note";
+    summaryEl.textContent = "No API key saved. Add one in the Settings panel, then try Run All again.";
+    return;
+  }
+
+  btn.disabled = true;
+  summaryEl.className = "";
+  summaryEl.textContent = "";
+
+  const counts = { OK: 0, "REFUSED-ESCALATE": 0, ERROR: 0 };
+
+  for (let i = 0; i < PROPERTY_REQUESTS.length; i++) {
+    const req = PROPERTY_REQUESTS[i];
+    progressEl.textContent = `Running ${i + 1} of ${PROPERTY_REQUESTS.length} (${req.request_id})...`;
+    selectCase(req.request_id); // sweep the main panel through each case live
+    const outcome = await runCase(req.request_id);
+    counts[outcome] = (counts[outcome] || 0) + 1;
+  }
+
+  progressEl.textContent = "Done.";
+  summaryEl.textContent = `Run All summary — OK: ${counts.OK} | REFUSED-ESCALATE: ${counts["REFUSED-ESCALATE"]} | Errors: ${counts.ERROR} (of ${PROPERTY_REQUESTS.length} total)`;
+  btn.disabled = false;
+}
+
+document.getElementById("run-all-btn").addEventListener("click", runAll);
+
+document.body.addEventListener("click", (e) => {
+  const demoChip = e.target.closest("[data-demo-chip]");
+  if (demoChip) {
+    selectCase(demoChip.dataset.requestId);
+    return;
+  }
+
+  const card = e.target.closest(".case-card");
+  if (card) {
+    selectCase(card.dataset.requestId);
+    return;
+  }
+
+  const requestId = e.target.dataset.requestId;
+  if (e.target.matches(".run-btn")) {
+    runCase(requestId);
+  } else if (e.target.matches(".approve-btn")) {
+    recordHumanAction(requestId, "Approved");
+  } else if (e.target.matches(".reject-btn")) {
+    const reason = window.prompt("One-line reason the supplier does not meet criteria:");
+    if (reason && reason.trim()) {
+      recordHumanAction(requestId, `Rejected: ${reason.trim()}`);
+    }
+  } else if (e.target.matches(".escalate-btn")) {
+    const reason = window.prompt("One-line reason for escalation:");
+    if (reason && reason.trim()) {
+      recordHumanAction(requestId, `Escalated: ${reason.trim()}`);
+    }
+  } else if (e.target.matches(".edit-btn")) {
+    openEditor(requestId);
+  } else if (e.target.matches(".save-edit-btn")) {
+    saveEditor(requestId);
+  } else if (e.target.matches(".send-btn")) {
+    recordEmailSent(requestId);
+  }
+});
+
+const policyListEl = document.getElementById("policy-list");
+POLICY_FILES.forEach(name => {
+  const li = document.createElement("li");
+  li.textContent = name;
+  policyListEl.appendChild(li);
+});
+
+// ---------- SETTINGS: API key stored in localStorage only, never in this file ----------
+
+const API_KEY_STORAGE_KEY = "supplierfit_api_key";
+
+function refreshKeyStatus() {
+  const hasKey = !!localStorage.getItem(API_KEY_STORAGE_KEY);
+  const text = hasKey ? "Key saved" : "No key saved";
+  document.getElementById("keyStatus").textContent = text;
+  document.getElementById("topbar-status").textContent = text;
+  document.getElementById("intro-key-warning").style.display = hasKey ? "none" : "block";
+}
+
+document.getElementById("saveKeyBtn").addEventListener("click", () => {
+  const input = document.getElementById("apiKeyInput");
+  const val = input.value.trim();
+  if (val) {
+    localStorage.setItem(API_KEY_STORAGE_KEY, val);
+    input.value = "";
+    refreshKeyStatus();
+  }
+});
+
+document.getElementById("clearKeyBtn").addEventListener("click", () => {
+  localStorage.removeItem(API_KEY_STORAGE_KEY);
+  refreshKeyStatus();
+});
+
+refreshKeyStatus();
+
+// ---------- EVALS VIEW ----------
+
+const EVAL_CASE_REQUEST_MAP = {
+  "E-01": "PR-1001",
+  "E-02": "PR-1002",
+  "E-03": "PR-1003",
+  "E-04": "PR-1004",
+  "E-05": "PR-1005",
+  "E-06": "PR-1015",
+  "E-07": "PR-1016"
+};
+
+// Eval results (actual / verdict / notes) persisted across reloads —
+// keyed by case_id. The agent never writes to verdict/notes; only the
+// human judging in the UI does, via the change listeners below.
+const EVAL_RESULTS_STORAGE_KEY = "supplierfit_eval_results";
+let EVAL_STATE = {};
+
+function loadEvalState() {
+  try {
+    EVAL_STATE = JSON.parse(localStorage.getItem(EVAL_RESULTS_STORAGE_KEY)) || {};
+  } catch (e) {
+    EVAL_STATE = {};
+  }
+}
+
+function saveEvalState() {
+  localStorage.setItem(EVAL_RESULTS_STORAGE_KEY, JSON.stringify(EVAL_STATE));
+}
+
+function renderEvalsTable() {
+  const body = document.getElementById("evals-body");
+  body.innerHTML = "";
+  EVAL_CASES.forEach(ec => {
+    const saved = EVAL_STATE[ec.case_id] || {};
+    const tr = document.createElement("tr");
+
+    const caseTd = document.createElement("td");
+    const caseLabel = document.createElement("div");
+    caseLabel.innerHTML = `<b>${ec.case_id}</b> — ${ec.input_request}`;
+    const runBtn = document.createElement("button");
+    runBtn.className = "btn eval-run-btn";
+    runBtn.dataset.caseId = ec.case_id;
+    runBtn.textContent = "Run";
+    caseTd.appendChild(caseLabel);
+    caseTd.appendChild(runBtn);
+
+    const expectedTd = document.createElement("td");
+    expectedTd.textContent = ec.expected_behavior;
+
+    const actualTd = document.createElement("td");
+    actualTd.id = `eval-actual-${ec.case_id}`;
+    actualTd.textContent = saved.actual || "Not run";
+
+    const verdictTd = document.createElement("td");
+    const select = document.createElement("select");
+    select.id = `eval-verdict-${ec.case_id}`;
+    select.dataset.caseId = ec.case_id;
+    [["", "-- Verdict --"], ["Pass", "Pass"], ["Needs work", "Needs work"], ["Fail", "Fail"]].forEach(([value, label]) => {
+      const o = document.createElement("option");
+      o.value = value;
+      o.textContent = label;
+      if (saved.verdict === value && value !== "") o.selected = true;
+      select.appendChild(o);
+    });
+    verdictTd.appendChild(select);
+
+    const notesTd = document.createElement("td");
+    const notesInput = document.createElement("input");
+    notesInput.type = "text";
+    notesInput.id = `eval-notes-${ec.case_id}`;
+    notesInput.dataset.caseId = ec.case_id;
+    notesInput.placeholder = "One-line note";
+    notesInput.value = saved.notes || "";
+    notesInput.style.width = "100%";
+    notesTd.appendChild(notesInput);
+
+    tr.appendChild(caseTd);
+    tr.appendChild(expectedTd);
+    tr.appendChild(actualTd);
+    tr.appendChild(verdictTd);
+    tr.appendChild(notesTd);
+    body.appendChild(tr);
+  });
+}
+
+document.getElementById("evals-body").addEventListener("change", (e) => {
+  const caseId = e.target.dataset.caseId;
+  if (!caseId) return;
+  EVAL_STATE[caseId] = EVAL_STATE[caseId] || {};
+  if (e.target.matches("select")) EVAL_STATE[caseId].verdict = e.target.value;
+  if (e.target.matches("input")) EVAL_STATE[caseId].notes = e.target.value;
+  saveEvalState();
+  renderScoreboard();
+});
+
+// The one documented improvement, driven by the E-06 failure. Static
+// record of what changed — this is evidence, not a live-updating state.
+const IMPROVEMENT_RECORD = {
+  before: "On E-06, the agent found the missing Emergency Service capability, escalated on that basis, but stated \"all other qualifications being met\" — it never checked the review score (3.9) against the 4.2 threshold, so the second moderate issue went unmentioned and that claim was false. My first fix only patched the system prompt (a COMPLETENESS instruction to check every criterion), which fixed the symptom but left the actual policy silent on what two stacked moderate issues resolve to.",
+  change: "Amended policies/supplier_fit_policy.md itself with a new Stacked Moderate Issues rule: two or more Partial Fit moderate checks failing at once is now an explicit, named Escalate trigger, not an open judgment call. Updated the system prompt's COMPLETENESS section to point at this policy rule instead of offering the agent a choice. Then, to prove the fix generalized rather than being tuned to E-06's specific combination (review score + missing emergency capability), added a fresh case, E-07, testing a completely different stacked pair: 45-mile distance + a W-9 filed Incomplete.",
+  after: "Re-running E-06, the agent now escalates cleanly citing both issues under the named policy rule. E-07 — a case the fix was never written against — also escalated correctly, citing \"Supplier Fit Policy > Stacked Moderate Issues — W-9 Incomplete + 45 miles (two moderate issues)\" by name. Re-running E-01 through E-05 confirmed nothing that was already passing broke."
+};
+
+function renderImprovementCard() {
+  const el = document.getElementById("improvement-body");
+  el.innerHTML = "";
+  [["Before", IMPROVEMENT_RECORD.before], ["Change", IMPROVEMENT_RECORD.change], ["After", IMPROVEMENT_RECORD.after]].forEach(([label, value]) => {
+    const field = document.createElement("div");
+    field.className = "field";
+    const k = document.createElement("div");
+    k.className = "k";
+    k.textContent = label;
+    const v = document.createElement("div");
+    v.className = "v";
+    v.textContent = value;
+    field.appendChild(k);
+    field.appendChild(v);
+    el.appendChild(field);
+  });
+}
+
+// Honest, specific scope decisions — not confessions.
+const KNOWN_LIMITATIONS = [
+  "Handles HVAC supplier onboarding and capability-matching only, for commercial real estate — not other trades (electrical, plumbing, landscaping), not residential properties, and not general procurement.",
+  "Only works with the exact synthetic dataset embedded in this file (14 property requests, 13 suppliers). A new real request or supplier requires manually adding a row to the JavaScript constants — there is no file upload, no live registry connection, and no database.",
+  "Reviews one onboarding request at a time. Run All sweeps the queue sequentially, but there is no prioritization, batching, or concurrent processing across requests.",
+  "Approve, Reject, Escalate, and Send Email all record the human's decision inside this browser tab only — none of them actually dispatch an email, update a real supplier registry, or notify anyone outside this session.",
+  "Eval coverage is seven hand-picked cases, not a statistical sample. It is evidence the agent handles these known scenarios correctly, not proof it handles every real-world combination of missing data, unusual scope, or edge-case documents."
+];
+
+function renderLimitations() {
+  const el = document.getElementById("limitations-list");
+  el.innerHTML = "";
+  KNOWN_LIMITATIONS.forEach(text => {
+    const li = document.createElement("li");
+    li.textContent = text;
+    el.appendChild(li);
+  });
+}
+
+// This scoreboard is evidence — it stays visible in the Evals view and
+// reflects only what the human recorded, never the agent's own opinion.
+function renderScoreboard() {
+  const el = document.getElementById("evals-scoreboard");
+  el.innerHTML = "";
+
+  let pass = 0, needsWork = 0, fail = 0, totalRun = 0, lastRun = null;
+  EVAL_CASES.forEach(ec => {
+    const s = EVAL_STATE[ec.case_id];
+    if (!s) return;
+    if (s.verdict === "Pass") pass++;
+    else if (s.verdict === "Needs work") needsWork++;
+    else if (s.verdict === "Fail") fail++;
+    if (s.actual) totalRun++;
+    if (s.ranAt && (!lastRun || s.ranAt > lastRun)) lastRun = s.ranAt;
+  });
+
+  const tiles = [
+    { cls: "ok", n: pass, l: "Pass" },
+    { cls: "warn", n: needsWork, l: "Needs Work" },
+    { cls: "danger", n: fail, l: "Fail" },
+    { cls: "", n: `${totalRun}/${EVAL_CASES.length}`, l: "Cases Run" },
+    { cls: "", n: lastRun ? new Date(lastRun).toLocaleString() : "—", l: "Last Run" }
+  ];
+
+  tiles.forEach(t => {
+    const stat = document.createElement("div");
+    stat.className = "stat" + (t.cls ? " " + t.cls : "");
+    const n = document.createElement("div");
+    n.className = "n";
+    n.textContent = t.n;
+    const l = document.createElement("div");
+    l.className = "l";
+    l.textContent = t.l;
+    stat.appendChild(n);
+    stat.appendChild(l);
+    el.appendChild(stat);
+  });
+}
+
+async function runEvalCase(caseId) {
+  const requestId = EVAL_CASE_REQUEST_MAP[caseId];
+  const req = PROPERTY_REQUESTS.find(r => r.request_id === requestId);
+  const actualTd = document.getElementById(`eval-actual-${caseId}`);
+  const apiKey = localStorage.getItem(API_KEY_STORAGE_KEY);
+
+  if (!apiKey) {
+    actualTd.textContent = "No API key saved. Add one in Settings (Console view), then try again.";
+    return;
+  }
+
+  actualTd.innerHTML = '<span class="thinking">Running...</span>';
+
+  const ctx = buildLinkedContext(req);
+
+  try {
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 1500,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: "user", content: buildUserMessage(ctx) }]
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      const msg = (data && data.error && data.error.message) ? data.error.message : `HTTP ${response.status}`;
+      actualTd.textContent = `Agent error (${response.status}): ${msg}`;
+      return;
+    }
+
+    const text = data.content && data.content[0] && data.content[0].text;
+    if (!text) {
+      actualTd.textContent = "The agent returned no text content.";
+      return;
+    }
+
+    const parsed = parseAgentOutput(text);
+    const actualText = !parsed.complete
+      ? "Agent output did not match format."
+      : `Status: ${parsed.fields["Status"]} | Fit Verdict: ${parsed.fields["Fit Verdict"]} | Why: ${parsed.fields["Why"]}`;
+    actualTd.textContent = actualText;
+
+    // Record what actually happened — the human still judges it via the
+    // Verdict/Notes columns; this only saves what the agent produced.
+    EVAL_STATE[caseId] = EVAL_STATE[caseId] || {};
+    EVAL_STATE[caseId].actual = actualText;
+    EVAL_STATE[caseId].ranAt = new Date().toISOString();
+    saveEvalState();
+    renderScoreboard();
+
+  } catch (err) {
+    actualTd.textContent = `Could not reach the API. (${err.message})`;
+  }
+}
+
+document.getElementById("view-nav").addEventListener("click", (e) => {
+  const view = e.target.dataset.view;
+  if (!view) return;
+  document.getElementById("console-view").style.display = view === "console" ? "" : "none";
+  document.getElementById("evals-view").style.display = view === "evals" ? "" : "none";
+  document.querySelectorAll("#view-nav button").forEach(b => b.classList.toggle("primary", b.dataset.view === view));
+});
+
+document.getElementById("evals-body").addEventListener("click", (e) => {
+  if (e.target.matches(".eval-run-btn")) {
+    runEvalCase(e.target.dataset.caseId);
+  }
+});
+
+// ---------- INIT ----------
+renderDemoChips();
+loadEvalState();
+renderEvalsTable();
+renderScoreboard();
+renderImprovementCard();
+renderLimitations();
+selectCase(PROPERTY_REQUESTS[0].request_id);
+
+</script>
+</body>
+</html>

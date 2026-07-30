@@ -1,0 +1,17 @@
+request_id,property_manager,property_id,property_name,property_location,hvac_scope,urgency,preferred_supplier_id,request_date,notes
+PR-1001,Nicole Ferreira,PROP-01,Lakeside Corporate Plaza,"Chicago, IL",Rooftop package unit repair,Routine,S-01,2026-06-02,Two rooftop units cycling on and off; tenant complaints on 4th floor.
+PR-1002,Nicole Ferreira,PROP-02,Riverside Medical Office Park,"Austin, TX",Chiller repair,Routine,S-02,2026-06-03,Chiller intermittently trips on high pressure alarm.
+PR-1003,Devon Okafor,PROP-02,Riverside Medical Office Park,"Austin, TX",Chiller install add-on,Routine,S-03,2026-06-05,Adding a second chiller loop for new imaging suite.
+PR-1004,Priya Anand,PROP-03,Union Square Retail Center,"Denver, CO",VRF system maintenance,Routine,S-04,2026-06-06,Quarterly maintenance contract renewal for VRF system.
+PR-1005,Marcus Webb,PROP-04,Northgate Distribution Hub,"Columbus, OH",Split system repair,Routine,S-05,2026-06-08,Two rooftop split units down in the east warehouse bay.
+PR-1006,Marcus Webb,PROP-05,Sunview Apartments Commercial Wing,"Phoenix, AZ",Split system maintenance,Routine,S-07,2026-06-09,Annual maintenance for leasing office and clubhouse units.
+PR-1007,Devon Okafor,PROP-06,Harborline Office Tower,"Seattle, WA",Boiler repair,Emergency,S-06,2026-06-10,Boiler lost pressure overnight; building has no heat this morning.
+PR-1008,Priya Anand,PROP-07,Crestwood Business Park,"Atlanta, GA",Rooftop unit emergency repair,Urgent,S-08,2026-06-10,Rooftop unit tripped breaker repeatedly; tenant requests same-week fix.
+PR-1009,Nicole Ferreira,PROP-01,Lakeside Corporate Plaza,"Chicago, IL",Rooftop maintenance contract renewal,Routine,S-01,2026-06-11,Renewing annual maintenance contract with existing supplier.
+PR-1010,Priya Anand,PROP-03,Union Square Retail Center,"Denver, CO",VRF system install,Routine,S-10,2026-06-12,New VRF branch controller install for expanded retail suite.
+PR-1011,Marcus Webb,PROP-04,Northgate Distribution Hub,"Columbus, OH",Split system emergency repair,Emergency,S-09,2026-06-13,West bay split unit down; frozen goods storage impacted.
+PR-1012,Marcus Webb,PROP-05,Sunview Apartments Commercial Wing,"Phoenix, AZ",Split system repair,Urgent,S-07,2026-06-14,Clubhouse unit blowing warm air ahead of resident event.
+PR-1013,Devon Okafor,PROP-06,Harborline Office Tower,"Seattle, WA",Boiler repair,Routine,S-11,2026-06-15,Referral supplier for boiler repair; first time working with this building.
+PR-1014,Nicole Ferreira,PROP-01,Lakeside Corporate Plaza,"Chicago, IL",Rooftop maintenance,Routine,S-12,2026-06-16,Backup bid requested alongside existing supplier renewal.
+PR-1015,Marcus Webb,PROP-04,Northgate Distribution Hub,"Columbus, OH",Split system emergency repair,Emergency,S-13,2026-06-18,Cold storage unit failure; needs a contractor who can respond after hours if it recurs.
+PR-1016,Marcus Webb,PROP-05,Sunview Apartments Commercial Wing,"Phoenix, AZ",Split system maintenance,Routine,S-14,2026-06-19,Annual maintenance renewal bid from a supplier outside our usual service radius.

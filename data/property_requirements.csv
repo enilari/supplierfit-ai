@@ -1,0 +1,17 @@
+request_id,required_scope_capability,system_type,required_certifications,emergency_availability_required
+PR-1001,Repair,Commercial Rooftop Units,EPA 608 Universal;OSHA 10,Yes
+PR-1002,Repair,Chillers,EPA 608 Universal;NATE,No
+PR-1003,Install,Chillers,EPA 608 Universal;NATE;State HVAC Contractor License,No
+PR-1004,Maintenance,VRF Systems,EPA 608 Universal;NATE,No
+PR-1005,Repair,Split Systems,EPA 608 Universal;OSHA 10,Yes
+PR-1006,Maintenance,Split Systems,EPA 608 Universal,No
+PR-1007,Repair,Boilers,EPA 608 Universal;State HVAC Contractor License,Yes
+PR-1008,Repair,Commercial Rooftop Units,EPA 608 Universal;OSHA 10,Yes
+PR-1009,Maintenance,Commercial Rooftop Units,EPA 608 Universal;OSHA 10,Yes
+PR-1010,Install,VRF Systems,EPA 608 Universal;NATE;State HVAC Contractor License,No
+PR-1011,Repair,Split Systems,EPA 608 Universal;OSHA 10,Yes
+PR-1012,Repair,Split Systems,EPA 608 Universal,Yes
+PR-1013,Repair,Boilers,EPA 608 Universal;State HVAC Contractor License,Yes
+PR-1014,Maintenance,Commercial Rooftop Units,EPA 608 Universal;OSHA 10,Yes
+PR-1015,Repair,Split Systems,EPA 608 Universal;OSHA 10,Yes
+PR-1016,Maintenance,Split Systems,EPA 608 Universal,No

@@ -1,0 +1,15 @@
+supplier_id,review_score,review_count,reliability_notes
+S-01,4.6,82,Consistently on time; strong emergency response history.
+S-02,4.0,21,Generally reliable; a few delayed callbacks noted.
+S-03,4.3,55,Reliable install quality; good communication.
+S-04,4.4,40,Solid maintenance track record.
+S-05,4.3,63,Strong technical reviews; consistently praised for repair quality.
+S-06,3.6,18,Adequate service; a couple of reviews mention slow response outside business hours.
+S-07,4.5,47,Highly rated for maintenance responsiveness.
+S-08,3.6,14,Mixed reviews; some report delayed emergency response.
+S-09,4.5,38,Fast emergency turnaround; well reviewed.
+S-10,4.4,29,Reliable installer; clean documentation.
+S-11,3.9,9,Limited commercial project history; mostly residential reviews.
+S-12,4.1,16,New to this property; general reviews are positive so far.
+S-13,3.9,22,Solid repair work overall; a handful of reviews mention slower callback times.
+S-14,4.4,31,Reliable maintenance provider; consistently positive feedback.

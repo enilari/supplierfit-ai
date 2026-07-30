@@ -1,0 +1,16 @@
+registry_record_id,supplier_id,company_name,registry_status,ein,hvac_license_number,scope_capabilities,system_type,certifications_held,years_in_business,city,state
+REG-001,S-01,Apex Comfort Systems,Active,36-1194522,IL-HV-2201,Repair;Maintenance;Emergency Service,Commercial Rooftop Units,EPA 608 Universal;OSHA 10;NATE,14,Chicago,IL
+REG-002,S-02,Coastal Air Mechanical,Active,74-3302981,TX-HV-4410,Repair,Chillers,EPA 608 Universal,6,Austin,TX
+REG-003,S-03,Metro HVAC Partners,Active,74-8817723,TX-HV-1187,Install;Repair,Chillers,EPA 608 Universal;NATE;State HVAC Contractor License,11,Austin,TX
+REG-004A,S-04,Summit Mechanical Group,Active,84-1122334,CO-HV-5521,Maintenance,VRF Systems,EPA 608 Universal;NATE,9,Denver,CO
+REG-004B,S-04,Summit Mechanical Group,Active,84-9988776,CO-HV-8890,Maintenance,VRF Systems,EPA 608 Universal;NATE,9,Denver,CO
+REG-005,S-05,Highland Climate Control,Active,31-5563342,OH-HV-3302,Repair,Split Systems,EPA 608 Universal;OSHA 10,17,Cincinnati,OH
+REG-006,S-06,Cascade Mechanical Services,Active,91-4471209,WA-HV-6650,Repair,Boilers,EPA 608 Universal;State HVAC Contractor License,8,Seattle,WA
+REG-007,S-07,Desert Breeze HVAC,Active,86-2298817,AZ-HV-2290,Maintenance;Repair,Split Systems,EPA 608 Universal,10,Phoenix,AZ
+REG-008,S-08,Ironclad Air Solutions,Active,58-3391120,GA-HV-7745,Repair;Emergency Service,Commercial Rooftop Units,EPA 608 Universal;OSHA 10,5,Atlanta,GA
+REG-009,S-09,Pinnacle Heating & Cooling,Active,31-7729941,OH-HV-4415,Repair;Emergency Service,Split Systems,EPA 608 Universal;OSHA 10,12,Columbus,OH
+REG-010,S-10,Valley Comfort Group,Active,84-6603312,CO-HV-2287,Install;Maintenance,VRF Systems,EPA 608 Universal;NATE;State HVAC Contractor License,15,Denver,CO
+REG-011,S-11,QuickFix Residential HVAC,Active,91-1120038,WA-HV-9012,Repair,Residential Split Systems,EPA 608 Universal,4,Seattle,WA
+REG-012,S-12,Redline Air Systems,Active,36-7784410,IL-HV-6603,Maintenance,Commercial Rooftop Units,EPA 608 Universal;OSHA 10,7,Chicago,IL
+REG-013,S-13,Meridian Trade HVAC,Active,31-2245017,OH-HV-5590,Repair,Split Systems,EPA 608 Universal;OSHA 10,6,Columbus,OH
+REG-014,S-14,Coastline Comfort Services,Active,86-4471209,AZ-HV-3391,Maintenance,Split Systems,EPA 608 Universal,9,Tucson,AZ
